@@ -187,15 +187,12 @@ def main():
     sw_members_path = RAW_DIR / "sw_industry_members.parquet"
     if sw_members_path.exists():
         sw = pd.read_parquet(sw_members_path)
-        # sw 有 index_code, con_code, in_date, out_date, is_new
-        # 需要将 con_code 映射到 ts_code 格式
-        # 对每条 panel 记录找到对应日期的行业
-        sw = sw.rename(columns={"con_code": "ts_code"})
+        # 列: l1_code, l1_name, ts_code, name, in_date, out_date, is_new
         sw["out_date"] = sw["out_date"].fillna("20991231")
-        # 简化：只取最新行业归属
+        # 取每只股票最新的一级行业归属
         sw_latest = sw.sort_values("in_date").groupby("ts_code").last().reset_index()
         panel = panel.merge(
-            sw_latest[["ts_code", "index_code"]].rename(columns={"index_code": "sw_industry"}),
+            sw_latest[["ts_code", "l1_code"]].rename(columns={"l1_code": "sw_industry"}),
             on="ts_code", how="left",
         )
         print(f"  行业覆盖率: {panel['sw_industry'].notna().mean():.2%}")

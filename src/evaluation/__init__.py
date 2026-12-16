@@ -131,12 +131,12 @@ def incremental_ic_series(
     ic_out = np.full(T, np.nan)
 
     for t in range(T):
+        # 构建有效掩码：mask + 所有数据有限
+        valid = np.isfinite(factor[t]) & np.isfinite(forward_ret[t])
+        for k in range(K):
+            valid &= np.isfinite(base_factors[t, :, k])
         if mask is not None:
-            valid = mask[t]
-        else:
-            valid = np.isfinite(factor[t]) & np.isfinite(forward_ret[t])
-            for k in range(K):
-                valid &= np.isfinite(base_factors[t, :, k])
+            valid &= mask[t]
 
         idx = np.where(valid)[0]
         if len(idx) < max(30, K + 5):
@@ -189,12 +189,11 @@ def fama_macbeth(
     coefs = []
 
     for t in range(T):
+        valid = np.isfinite(forward_ret[t]) & np.isfinite(test_factor[t])
+        for k in range(K):
+            valid &= np.isfinite(base_factors[t, :, k])
         if mask is not None:
-            valid = mask[t]
-        else:
-            valid = np.isfinite(forward_ret[t]) & np.isfinite(test_factor[t])
-            for k in range(K):
-                valid &= np.isfinite(base_factors[t, :, k])
+            valid &= mask[t]
 
         idx = np.where(valid)[0]
         if len(idx) < max(30, K + 5):
