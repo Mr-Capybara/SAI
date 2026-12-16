@@ -88,6 +88,11 @@ def build_pset(input_names: list[str]) -> gp.PrimitiveSetTyped:
     for w in [5, 10, 20, 40, 60]:
         pset.addTerminal(w, WindowType, name=f"W{w}")
 
+    # WindowType 需要一个恒等原语，否则树生成器在内部节点要求 WindowType 时会崩溃
+    def _window_id(w):
+        return w
+    pset.addPrimitive(_window_id, [WindowType], WindowType, name="WId")
+
     return pset
 
 
