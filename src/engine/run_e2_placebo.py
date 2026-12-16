@@ -194,7 +194,7 @@ def run_placebo(perm_seed, gp_seed=42, pop_size=200, n_gen=20,
             "rank": i + 1,
             "val_inc_ic": float(v_val.mean()),
             "val_inc_t": float(t_nw),
-            "passed_gate": passed,
+            "passed_gate": bool(passed),
         })
 
     print(f"  闸门通过: {n_pass_gate}/10")
