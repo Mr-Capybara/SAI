@@ -1,0 +1,20 @@
+# Data (stored on /sdd via symlink)
+data_store/
+*.parquet
+*.pkl
+
+# Environment
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Secrets
+.env
+env.sh
