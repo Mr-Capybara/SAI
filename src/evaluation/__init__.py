@@ -115,7 +115,13 @@ def incremental_ic_series(
     mask: np.ndarray = None,
 ) -> np.ndarray:
     """
-    逐日计算增量 Rank IC：先对基准池做截面正交化，再取残差与未来收益的 Rank IC。
+    逐日偏秩相关 (partial rank IC)：先取秩再投影，计算残差的 Pearson 相关。
+
+    步骤：
+      1. 对候选和收益分别取截面平均秩
+      2. 构造控制矩阵 Z = [1, R(base)]
+      3. SVD 截断投影
+      4. 计算 M_Z R(f) 和 M_Z R(y) 的 Pearson 相关
 
     参数（全部为 numpy 数组，日期在第 0 维，股票在第 1 维）：
         factor:       (T, N)  候选因子值
@@ -124,14 +130,15 @@ def incremental_ic_series(
         mask:         (T, N)  bool，True=有效
 
     返回：
-        (T,) 每日增量 Rank IC，无效日为 NaN
+        (T,) 每日偏秩 IC，无效日为 NaN
     """
+    from scipy.stats import rankdata
+
     T, N = factor.shape
     K = base_factors.shape[2]
     ic_out = np.full(T, np.nan)
 
     for t in range(T):
-        # 构建有效掩码：mask + 所有数据有限
         valid = np.isfinite(factor[t]) & np.isfinite(forward_ret[t])
         for k in range(K):
             valid &= np.isfinite(base_factors[t, :, k])
@@ -142,21 +149,48 @@ def incremental_ic_series(
         if len(idx) < max(30, K + 5):
             continue
 
-        f = factor[t, idx]
-        r = forward_ret[t, idx]
-        X = base_factors[t, idx, :]  # (n, K)
+        f = factor[t, idx].astype(np.float64)
+        r = forward_ret[t, idx].astype(np.float64)
 
-        # 正交化：f_resid = f - X @ (X^+ @ f)
-        # 用 QR 分解
-        Q, R_qr = np.linalg.qr(X, mode="reduced")
-        proj = Q @ (Q.T @ f)
-        f_resid = f - proj
+        # 退化检查
+        if f.std(ddof=0) < 1e-8 or r.std(ddof=0) < 1e-8:
+            continue
 
-        # Rank IC
-        from scipy.stats import spearmanr
-        corr, _ = spearmanr(f_resid, r)
-        if np.isfinite(corr):
-            ic_out[t] = corr
+        # 取秩
+        f_rank = rankdata(f, method="average") - 1.0
+        r_rank = rankdata(r, method="average") - 1.0
+        base_ranks = np.column_stack([
+            rankdata(base_factors[t, idx, k].astype(np.float64),
+                     method="average") - 1.0
+            for k in range(K)
+        ])
+
+        # 控制矩阵 Z = [intercept, R(base)]
+        n = len(idx)
+        Z = np.column_stack([np.ones(n), base_ranks])
+
+        # SVD 截断投影
+        U, s, Vt = np.linalg.svd(Z, full_matrices=False)
+        tol = s[0] * 1e-10 if s[0] > 0 else 1e-10
+        rank_eff = np.sum(s > tol)
+        U_eff = U[:, :rank_eff]
+
+        f_resid = f_rank - U_eff @ (U_eff.T @ f_rank)
+        r_resid = r_rank - U_eff @ (U_eff.T @ r_rank)
+
+        # 残差方差检查
+        f_var_total = np.var(f_rank, ddof=0)
+        f_var_resid = np.var(f_resid, ddof=0)
+        if f_var_total < 1e-15 or f_var_resid / f_var_total < 1e-6:
+            ic_out[t] = 0.0
+            continue
+
+        # Pearson(残差, 残差)
+        f_resid -= f_resid.mean()
+        r_resid -= r_resid.mean()
+        denom = np.sqrt((f_resid ** 2).sum() * (r_resid ** 2).sum())
+        if denom > 0:
+            ic_out[t] = (f_resid * r_resid).sum() / denom
 
     return ic_out
 

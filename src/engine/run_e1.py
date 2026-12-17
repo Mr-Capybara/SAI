@@ -1,10 +1,17 @@
 """
-E1 核心对比实验：裸 IC 适应度 vs 增量适应度。
-在相同算子集、相同评估次数下，比较两种方法。
+E1 核心四格对照实验：搜索反馈 × 事后筛选。
+
+四格设计:
+  搜索反馈   | 事后按裸IC排 | 事后按增量排
+  裸 IC      | ① raw/raw   | ② raw/inc
+  偏秩增量   | ③ inc/raw   | ④ inc/inc
 
 用法:
-    python src/engine/run_e1.py --mode raw_ic --seed 42
-    python src/engine/run_e1.py --mode incremental --seed 42
+    python src/engine/run_e1.py --search-mode raw_ic --seed 42
+    python src/engine/run_e1.py --search-mode incremental --seed 42
+
+搜索阶段只跑一次（raw_ic 或 incremental），保存全部候选。
+事后重排在验证阶段对全部候选用两种标准排序。
 """
 import sys
 sys.path.insert(0, "/home/yinzehua/project/SAI")
@@ -77,25 +84,22 @@ def load_data(train_start, train_end, val_start, val_end, max_stocks=None):
         fwd = to_tensor(df, "fwd_ret_5d", dates)
         mask = to_tensor(df, "tradable", dates).bool() & torch.isfinite(fwd)
 
-        # 基准因子池
+        # 基准因子池 (7 factors, same for both groups)
         close = inputs["close_adj"]
         base_list = [
-            inputs["total_mv"].log(),                              # log_mv
-            ts_delta(close, 5) / (ts_delay(close, 5) + 1e-10),    # rev5
-            ts_delta(close, 10) / (ts_delay(close, 10) + 1e-10),  # rev10
-            ts_delta(close, 20) / (ts_delay(close, 20) + 1e-10),  # rev20
-            inputs["turnover_rate_f"],                              # turnover
-            ts_mean(inputs["turnover_rate_f"], 20),                # turnover_20d
-            ts_std(ts_delta(close, 1) / (ts_delay(close, 1) + 1e-10), 20),  # vol_20d
+            inputs["total_mv"].log(),
+            ts_delta(close, 5) / (ts_delay(close, 5) + 1e-10),
+            ts_delta(close, 10) / (ts_delay(close, 10) + 1e-10),
+            ts_delta(close, 20) / (ts_delay(close, 20) + 1e-10),
+            inputs["turnover_rate_f"],
+            ts_mean(inputs["turnover_rate_f"], 20),
+            ts_std(ts_delta(close, 1) / (ts_delay(close, 1) + 1e-10), 20),
         ]
         base = torch.stack(base_list, dim=2)
 
         data[period] = {
-            "inputs": inputs,
-            "fwd": fwd,
-            "mask": mask,
-            "base": base,
-            "dates": dates,
+            "inputs": inputs, "fwd": fwd, "mask": mask,
+            "base": base, "dates": dates,
         }
 
     print(f"训练: {len(dates_tr)}天, 验证: {len(dates_val)}天, 股票: {len(stocks)}只")
@@ -103,16 +107,24 @@ def load_data(train_start, train_end, val_start, val_end, max_stocks=None):
     return data, input_names, stocks
 
 
-def run_experiment(mode, seed, pop_size=300, n_gen=30, max_stocks=1500,
+# 统一惩罚系数（两组相同，保证可比性）
+TURNOVER_PENALTY = 0.1
+PARSIMONY_PENALTY = 0.005
+
+
+def run_experiment(search_mode, seed, pop_size=300, n_gen=30, max_stocks=1500,
                    train_start="20170101", train_end="20191231",
                    val_start="20200101", val_end="20201231"):
-    """运行一次 GP 挖掘实验。"""
+    """
+    运行一次 GP 搜索，保存全部候选的试验日志。
+    search_mode: 'raw_ic' 或 'incremental'（搜索时用的反馈）
+    """
     set_device("cpu")
     random.seed(seed)
     np.random.seed(seed)
 
     print(f"\n{'='*60}")
-    print(f"E1: mode={mode}, seed={seed}, pop={pop_size}, gen={n_gen}")
+    print(f"E1: search={search_mode}, seed={seed}, pop={pop_size}, gen={n_gen}")
     print(f"    train={train_start}~{train_end}, val={val_start}~{val_end}")
     print(f"{'='*60}")
 
@@ -122,43 +134,70 @@ def run_experiment(mode, seed, pop_size=300, n_gen=30, max_stocks=1500,
     pset = build_pset(input_names)
     toolbox = setup_deap(pset, max_depth=4)
 
-    # 训练期 numpy
     fwd_np = data["train"]["fwd"].numpy()
     mask_np = data["train"]["mask"].numpy()
     base_np = data["train"]["base"].numpy()
 
-    seen = set()
-    trial_log = []
+    seen_hashes = {}  # hash -> (expr_str, fitness)
+    trial_log = []    # 全部候选记录
 
     def eval_individual(individual):
         expr_str = expr_to_string(individual)
         h = hashlib.md5(expr_str.encode()).hexdigest()[:16]
-        if h in seen:
-            return (-999.0,)
-        seen.add(h)
+
+        # 重复表达式：复用分数，单独记账
+        if h in seen_hashes:
+            cached_fit = seen_hashes[h][1]
+            trial_log.append({
+                "expr": expr_str, "hash": h,
+                "fitness": cached_fit, "duplicate": True,
+            })
+            return (cached_fit,)
 
         func = compile_expr(individual, pset)
         fv = evaluate_expr(func, data["train"]["inputs"])
         if fv is None:
-            trial_log.append({"expr": expr_str, "fitness": -999.0})
+            seen_hashes[h] = (expr_str, -999.0)
+            trial_log.append({
+                "expr": expr_str, "hash": h,
+                "fitness": -999.0, "duplicate": False, "reason": "eval_fail",
+            })
             return (-999.0,)
 
         fv_np = fv.numpy()
         nodes = expr_node_count(individual)
 
-        if mode == "incremental":
-            fit = compute_fitness_incremental(
-                fv_np, fwd_np, base_np, mask_np, nodes)
-        else:
-            fit = compute_fitness_raw(fv_np, fwd_np, mask_np, nodes)
+        # 两种适应度都计算（用于事后交叉重排）
+        fit_raw = compute_fitness_raw(
+            fv_np, fwd_np, mask_np, nodes, parsimony=PARSIMONY_PENALTY)
+        fit_inc = compute_fitness_incremental(
+            fv_np, fwd_np, base_np, mask_np, nodes,
+            turnover_penalty=TURNOVER_PENALTY, parsimony=PARSIMONY_PENALTY)
 
-        trial_log.append({"expr": expr_str, "fitness": fit})
+        # 搜索时用的适应度
+        if search_mode == "incremental":
+            fit = fit_inc
+        else:
+            # 裸IC组也加换手惩罚，保证惩罚一致
+            to = fast_turnover(fv_np, mask_np)
+            valid_to = to[np.isfinite(to)]
+            mean_to = valid_to.mean() if len(valid_to) > 0 else 0
+            fit = fit_raw - TURNOVER_PENALTY * mean_to
+
+        seen_hashes[h] = (expr_str, fit)
+        trial_log.append({
+            "expr": expr_str, "hash": h, "nodes": nodes,
+            "fitness": float(fit),
+            "fitness_raw": float(fit_raw),
+            "fitness_inc": float(fit_inc),
+            "duplicate": False,
+        })
         return (fit,)
 
     toolbox.register("evaluate", eval_individual)
 
     pop = toolbox.population(n=pop_size)
-    hof = tools.HallOfFame(20)
+    hof = tools.HallOfFame(50)
     stats = tools.Statistics(lambda ind: ind.fitness.values[0])
     stats.register("max", lambda x: max(x))
     stats.register("avg", lambda x: np.mean([v for v in x if v > -900]))
@@ -170,92 +209,128 @@ def run_experiment(mode, seed, pop_size=300, n_gen=30, max_stocks=1500,
     )
     elapsed = time.time() - t0
 
-    n_unique = len(seen)
-    print(f"\n完成: {elapsed:.1f}s, 评估{n_unique}次")
+    n_unique = len(seen_hashes)
+    n_dup = sum(1 for t in trial_log if t.get("duplicate"))
+    print(f"\n完成: {elapsed:.1f}s, 唯一表达式 {n_unique}, 重复 {n_dup}")
 
     # =========================================================
-    # 在验证期检验 Top 因子
+    # 验证期检验 Top 因子（两种排序方式）
     # =========================================================
-    print(f"\n--- 验证期检验 (Top 10) ---")
     fwd_val_np = data["val"]["fwd"].numpy()
     mask_val_np = data["val"]["mask"].numpy()
     base_val_np = data["val"]["base"].numpy()
 
-    results = []
-    for i, ind in enumerate(hof[:10]):
-        func = compile_expr(ind, pset)
-        fv_tr = evaluate_expr(func, data["train"]["inputs"])
-        fv_val = evaluate_expr(func, data["val"]["inputs"])
+    # 只对有效候选做验证
+    valid_entries = [t for t in trial_log
+                     if not t.get("duplicate") and t.get("fitness", -999) > -900]
 
-        if fv_tr is None or fv_val is None:
-            continue
+    # 按两种标准分别排序
+    by_raw = sorted(valid_entries, key=lambda x: x.get("fitness_raw", -999), reverse=True)
+    by_inc = sorted(valid_entries, key=lambda x: x.get("fitness_inc", -999), reverse=True)
 
-        fv_tr_np = fv_tr.numpy()
-        fv_val_np = fv_val.numpy()
+    def validate_top(entries, label, top_k=10):
+        print(f"\n--- 验证: {label} Top {top_k} ---")
+        results = []
+        for i, entry in enumerate(entries[:top_k]):
+            expr_str = entry["expr"]
+            try:
+                ind = gp_compile_str(expr_str, pset)
+                fv_tr = evaluate_expr(ind, data["train"]["inputs"])
+                fv_val = evaluate_expr(ind, data["val"]["inputs"])
+                if fv_tr is None or fv_val is None:
+                    continue
+            except Exception:
+                continue
 
-        # 训练期裸 IC
-        ic_tr_raw = fast_rank_ic_series(fv_tr_np, fwd_np, mask_np)
-        # 验证期裸 IC
-        ic_val_raw = fast_rank_ic_series(fv_val_np, fwd_val_np, mask_val_np)
-        # 训练期增量 IC
-        ic_tr_inc = fast_incremental_ic_series(fv_tr_np, fwd_np, base_np, mask_np)
-        # 验证期增量 IC
-        ic_val_inc = fast_incremental_ic_series(fv_val_np, fwd_val_np, base_val_np, mask_val_np)
+            fv_tr_np = fv_tr.numpy()
+            fv_val_np = fv_val.numpy()
 
-        def ic_stats(ic_arr):
-            v = ic_arr[np.isfinite(ic_arr)]
-            if len(v) < 10:
-                return {"mean": np.nan, "icir": np.nan, "t_nw": np.nan, "n": 0}
-            m, s = v.mean(), v.std(ddof=1)
-            return {
-                "mean": m,
-                "icir": m / s if s > 0 else 0,
-                "t_nw": newey_west_t(pd.Series(v)),
-                "n": len(v),
+            ic_tr_raw = fast_rank_ic_series(fv_tr_np, fwd_np, mask_np)
+            ic_val_raw = fast_rank_ic_series(fv_val_np, fwd_val_np, mask_val_np)
+            ic_tr_inc = fast_incremental_ic_series(fv_tr_np, fwd_np, base_np, mask_np)
+            ic_val_inc = fast_incremental_ic_series(fv_val_np, fwd_val_np, base_val_np, mask_val_np)
+
+            def ic_stats(ic_arr):
+                v = ic_arr[np.isfinite(ic_arr)]
+                if len(v) < 10:
+                    return {"mean": float("nan"), "icir": float("nan"),
+                            "t_nw": float("nan"), "n": 0}
+                m, s = v.mean(), v.std(ddof=1)
+                return {
+                    "mean": float(m),
+                    "icir": float(m / s) if s > 0 else 0,
+                    "t_nw": float(newey_west_t(pd.Series(v))),
+                    "n": int(len(v)),
+                }
+
+            r = {
+                "rank": i + 1, "expr": expr_str,
+                "nodes": entry.get("nodes", 0),
+                "train_raw": ic_stats(ic_tr_raw),
+                "val_raw": ic_stats(ic_val_raw),
+                "train_inc": ic_stats(ic_tr_inc),
+                "val_inc": ic_stats(ic_val_inc),
             }
+            results.append(r)
 
-        r = {
-            "rank": i + 1,
-            "expr": expr_to_string(ind),
-            "nodes": expr_node_count(ind),
-            "fitness": ind.fitness.values[0],
-            "train_raw": ic_stats(ic_tr_raw),
-            "val_raw": ic_stats(ic_val_raw),
-            "train_inc": ic_stats(ic_tr_inc),
-            "val_inc": ic_stats(ic_val_inc),
-        }
-        results.append(r)
+            print(f"  #{i+1} raw_IC: tr={r['train_raw']['mean']:+.4f} val={r['val_raw']['mean']:+.4f}"
+                  f"  inc_IC: tr={r['train_inc']['mean']:+.4f} val={r['val_inc']['mean']:+.4f}")
 
-        print(f"  #{i+1} nodes={r['nodes']} fit={r['fitness']:.3f}")
-        print(f"    raw  IC: train={r['train_raw']['mean']:+.4f} val={r['val_raw']['mean']:+.4f}")
-        print(f"    inc  IC: train={r['train_inc']['mean']:+.4f} val={r['val_inc']['mean']:+.4f} t_nw={r['val_inc']['t_nw']:+.2f}")
+        return results
 
-    # 保存
-    out_dir = Path("results/e1")
+    def gp_compile_str(expr_str, pset):
+        """从字符串重新编译表达式为可执行函数。"""
+        from deap import gp as deap_gp
+        tree = deap_gp.PrimitiveTree.from_string(expr_str, pset)
+        func = deap_gp.compile(tree, pset)
+        return func
+
+    top_by_raw = validate_top(by_raw, f"search={search_mode}/rerank=raw", 10)
+    top_by_inc = validate_top(by_inc, f"search={search_mode}/rerank=inc", 10)
+
+    # =========================================================
+    # 保存完整结果
+    # =========================================================
+    out_dir = Path("results/e1_v2")
     out_dir.mkdir(parents=True, exist_ok=True)
+
     out = {
-        "mode": mode, "seed": seed,
+        "search_mode": search_mode, "seed": seed,
         "train": f"{train_start}~{train_end}",
         "val": f"{val_start}~{val_end}",
+        "pop_size": pop_size, "n_gen": n_gen,
+        "turnover_penalty": TURNOVER_PENALTY,
+        "parsimony_penalty": PARSIMONY_PENALTY,
         "n_unique_evals": n_unique,
+        "n_duplicate_evals": n_dup,
         "elapsed_s": elapsed,
-        "top_factors": results,
+        "top_by_raw": top_by_raw,
+        "top_by_inc": top_by_inc,
     }
-    out_path = out_dir / f"{mode}_seed{seed}_{train_start}_{val_end}.json"
+    out_path = out_dir / f"{search_mode}_seed{seed}_{train_start}_{val_end}.json"
     with open(out_path, "w") as f:
         json.dump(out, f, indent=2, ensure_ascii=False, default=str)
+
+    # 保存完整试验日志（压缩）
+    log_path = out_dir / f"{search_mode}_seed{seed}_{train_start}_{val_end}_log.json.gz"
+    import gzip
+    with gzip.open(log_path, "wt") as f:
+        json.dump(trial_log, f, ensure_ascii=False, default=str)
+
     print(f"\n结果已保存: {out_path}")
+    print(f"试验日志: {log_path} ({len(trial_log)} 条)")
     return out
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=["raw_ic", "incremental"], default="raw_ic")
+    parser.add_argument("--search-mode", choices=["raw_ic", "incremental"],
+                        default="raw_ic")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--pop-size", type=int, default=300)
     parser.add_argument("--n-gen", type=int, default=30)
     parser.add_argument("--max-stocks", type=int, default=1500)
     args = parser.parse_args()
 
-    run_experiment(args.mode, args.seed, args.pop_size, args.n_gen,
+    run_experiment(args.search_mode, args.seed, args.pop_size, args.n_gen,
                    args.max_stocks)

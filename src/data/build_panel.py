@@ -119,9 +119,11 @@ def main():
     # --- 6. 停牌 ---
     print("=== 合并 suspend_d ===")
     suspend = load_daily_dir("suspend_d")
-    suspend["is_suspended"] = True
+    # 只有 suspend_type == 'S' 才是停牌，'R' 是复牌
+    suspend_s = suspend[suspend["suspend_type"] == "S"].copy()
+    suspend_s["is_suspended"] = True
     panel = panel.merge(
-        suspend[["ts_code", "trade_date", "is_suspended"]].drop_duplicates(),
+        suspend_s[["ts_code", "trade_date", "is_suspended"]].drop_duplicates(),
         on=["ts_code", "trade_date"], how="left",
     )
     panel["is_suspended"] = panel["is_suspended"].fillna(False)
@@ -141,11 +143,15 @@ def main():
         stock_info[["ts_code", "list_date", "delist_date"]],
         on="ts_code", how="left",
     )
-    # 上市不足 250 日
-    panel["days_listed"] = (
-        pd.to_datetime(panel["trade_date"]) - pd.to_datetime(panel["list_date"])
-    ).dt.days
-    panel["is_new"] = panel["days_listed"] < 250
+    # 上市不足 250 个交易日（使用交易日历计数而非自然日）
+    all_trade_dates = sorted(panel["trade_date"].unique())
+    td_index = {d: i for i, d in enumerate(all_trade_dates)}
+    list_dates_mapped = panel["list_date"].map(td_index)
+    cur_dates_mapped = panel["trade_date"].map(td_index)
+    # 若 list_date 早于数据起始日，用第一个交易日代替（保守估计）
+    list_dates_mapped = list_dates_mapped.fillna(0)
+    panel["trading_days_listed"] = cur_dates_mapped - list_dates_mapped
+    panel["is_new"] = panel["trading_days_listed"] < 250
 
     # --- 9. 可交易性掩码 ---
     # 可入池条件：非 ST、非新股、非停牌
@@ -189,12 +195,26 @@ def main():
         sw = pd.read_parquet(sw_members_path)
         # 列: l1_code, l1_name, ts_code, name, in_date, out_date, is_new
         sw["out_date"] = sw["out_date"].fillna("20991231")
-        # 取每只股票最新的一级行业归属
-        sw_latest = sw.sort_values("in_date").groupby("ts_code").last().reset_index()
-        panel = panel.merge(
-            sw_latest[["ts_code", "l1_code"]].rename(columns={"l1_code": "sw_industry"}),
-            on="ts_code", how="left",
-        )
+
+        # 去重：按 (ts_code, l1_code, in_date) 保留唯一记录
+        sw_uniq = sw.drop_duplicates(["ts_code", "l1_code", "in_date"])
+
+        # 时点行业：trade_date >= in_date 且 trade_date <= out_date
+        # 对每只股票，找 in_date <= trade_date 的最晚一条记录
+        panel_dates = panel[["ts_code", "trade_date"]].copy()
+        panel_dates["_idx"] = panel_dates.index
+
+        sw_slim = sw_uniq[["ts_code", "l1_code", "in_date", "out_date"]].copy()
+        merged = panel_dates.merge(sw_slim, on="ts_code", how="inner")
+        # 筛选时点有效的记录
+        in_range = (merged["trade_date"] >= merged["in_date"]) & \
+                   (merged["trade_date"] <= merged["out_date"])
+        merged = merged[in_range]
+        # 取每个 _idx 的最晚 in_date（最新归属）
+        merged = merged.sort_values("in_date").groupby("_idx").last().reset_index()
+
+        panel["sw_industry"] = np.nan
+        panel.loc[merged["_idx"].values, "sw_industry"] = merged["l1_code"].values
         print(f"  行业覆盖率: {panel['sw_industry'].notna().mean():.2%}")
     else:
         panel["sw_industry"] = np.nan
