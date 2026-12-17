@@ -65,21 +65,26 @@ def build_tensors(panel, stocks, start, end):
     }
 
 
-def get_passed_factors_from_e1():
-    """从 E1 增量方法结果中提取通过闸门的因子表达式。"""
-    exprs = set()
-    for f in sorted(Path("results/e1").glob("incremental_*.json")):
+def get_factors_for_year(test_year):
+    """获取特定测试年份对应的通过闸门的因子（来自对应窗口的E1结果）。"""
+    # 测试年 = 验证年，对应的 E1 文件名格式: incremental_seed*_{train_start}_{val_end}.json
+    # val_end = test_year 年末
+    val_end = f"{test_year}1231"
+    exprs = {}
+    for f in Path("results/e1").glob(f"incremental_*_{val_end}.json"):
         with open(f) as fh:
             d = json.load(fh)
         for factor in d.get("top_factors", []):
             t_nw = factor["val_inc"]["t_nw"]
-            inc_ic_tr = factor["train_inc"]["mean"]
-            inc_ic_val = factor["val_inc"]["mean"]
-            # 闸门: |t|>3 且方向一致
-            direction_ok = (inc_ic_tr > 0 and inc_ic_val > 0) or (inc_ic_tr < 0 and inc_ic_val < 0)
+            inc_tr = factor["train_inc"]["mean"]
+            inc_val = factor["val_inc"]["mean"]
+            direction_ok = (inc_tr > 0 and inc_val > 0) or (inc_tr < 0 and inc_val < 0)
             if abs(t_nw) > 3 and direction_ok:
-                exprs.add(factor["expr"])
-    return list(exprs)
+                expr = factor["expr"]
+                direction = 1 if inc_val > 0 else -1
+                if expr not in exprs:
+                    exprs[expr] = direction
+    return list(exprs.items())
 
 
 def compute_factor_signal(expr_str, inputs, pset):
@@ -101,62 +106,65 @@ def compute_factor_signal(expr_str, inputs, pset):
     return None
 
 
-def backtest_topN(signal, fwd_ret, buyable, tradable, dates,
-                  top_n=50, cost_bps=7.5):
+def backtest_long_short(signal, fwd_ret, tradable, dates,
+                        top_n=50, cost_bps=7.5):
     """
-    Top-N 等权多头组合回测。
-    signal: (T, N), 值越大越好
-    返回每日超额收益序列。
+    多空组合回测：做多 Top-N，做空 Bottom-N，等权。
+    返回每个换仓周期的多空收益序列。
     """
     T, N = signal.shape
-    sig_np = signal.numpy() if isinstance(signal, torch.Tensor) else signal
-    fwd_np = fwd_ret.numpy() if isinstance(fwd_ret, torch.Tensor) else fwd_ret
-    buy_np = buyable.numpy() if isinstance(buyable, torch.Tensor) else buyable
-    trd_np = tradable.numpy() if isinstance(tradable, torch.Tensor) else tradable
+    sig_np = signal if isinstance(signal, np.ndarray) else signal.numpy()
+    fwd_np = fwd_ret if isinstance(fwd_ret, np.ndarray) else fwd_ret.numpy()
+    trd_np = tradable if isinstance(tradable, np.ndarray) else tradable.numpy()
 
-    # 每周换仓（每5天）
     portfolio_ret = []
-    prev_holdings = np.zeros(N, dtype=bool)
 
     for t in range(0, T - 5, 5):
-        # 选股：tradable 且 buyable，按 signal 排名取 top_n
-        valid = trd_np[t] & buy_np[t] & np.isfinite(sig_np[t])
-        if valid.sum() < top_n:
+        valid = trd_np[t] & np.isfinite(sig_np[t]) & np.isfinite(fwd_np[t])
+        idx = np.where(valid)[0]
+        if len(idx) < 2 * top_n:
             portfolio_ret.append(np.nan)
             continue
 
-        scores = np.where(valid, sig_np[t], -np.inf)
-        top_idx = np.argpartition(scores, -top_n)[-top_n:]
+        scores = sig_np[t, idx]
+        sorted_pos = scores.argsort()
 
-        holdings = np.zeros(N, dtype=bool)
-        holdings[top_idx] = True
+        long_idx = idx[sorted_pos[-top_n:]]   # Top
+        short_idx = idx[sorted_pos[:top_n]]    # Bottom
 
-        # 换手成本
-        turnover = (holdings != prev_holdings).sum() / (2 * top_n)
-        cost = turnover * cost_bps / 10000
+        long_ret = fwd_np[t, long_idx]
+        short_ret = fwd_np[t, short_idx]
 
-        # 5日收益（用 fwd_ret_5d）
-        ret_5d = fwd_np[t, top_idx]
-        valid_ret = ret_5d[np.isfinite(ret_5d)]
-        if len(valid_ret) > 0:
-            port_ret = valid_ret.mean() - cost
-        else:
-            port_ret = -cost
+        ls_ret = np.nanmean(long_ret) - np.nanmean(short_ret)
+        ls_ret -= cost_bps / 10000 * 2  # 双边成本（做多和做空各一次换仓）
 
-        portfolio_ret.append(port_ret)
-        prev_holdings = holdings
+        portfolio_ret.append(ls_ret)
 
     return np.array(portfolio_ret)
+
+
+def cs_rank_np(x):
+    """截面排名百分比，NaN 保持。(T, N) -> (T, N)"""
+    out = np.full_like(x, np.nan)
+    for t in range(x.shape[0]):
+        row = x[t]
+        valid = np.isfinite(row)
+        if valid.sum() < 5:
+            continue
+        vals = row[valid]
+        ranks = np.empty_like(vals)
+        ranks[vals.argsort()] = np.arange(len(vals), dtype=np.float64)
+        ranks /= max(len(vals) - 1, 1)
+        out[t, valid] = ranks
+    return out
 
 
 def main():
     print("=== E4 组合回测 ===")
 
-    # 1. 获取通过闸门的因子
-    passed_exprs = get_passed_factors_from_e1()
-    print(f"  通过闸门的因子表达式: {len(passed_exprs)} 个（去重后）")
-
-    if not passed_exprs:
+    # 1. 预检：确认至少有一些 E1 增量结果
+    any_factors = any(get_factors_for_year(y) for y in range(2018, 2025))
+    if not any_factors:
         print("  [ERROR] 没有通过闸门的因子，无法回测")
         return
 
@@ -164,15 +172,20 @@ def main():
     panel, stocks = load_full_panel(max_stocks=800)
     pset = build_pset(INPUT_NAMES)
 
-    # 3. 逐年回测 2019-2025
+    # 3. 逐年回测 2019-2025（走前窗口：用去年的E1结果选因子）
+    # E1 验证年 = 回测年的前一年
+    # 例如回测 2020 → 用 val_end=20191231 的 E1 结果
     test_years = list(range(2019, 2026))
-    results_base = []
-    results_enhanced = []
+    yearly_results = []
 
     for year in test_years:
         start = f"{year}0101"
         end = f"{year}1231"
-        print(f"\n--- {year} ---")
+        # 用前一年的 E1 验证结果选因子（无前视偏差）
+        factor_year = year - 1
+        passed = get_factors_for_year(factor_year)
+        print(f"\n--- {year} (因子来自 {factor_year} 年验证) ---")
+        print(f"  通过闸门的因子: {len(passed)} 个")
 
         data = build_tensors(panel, stocks, start, end)
         T = len(data["dates"])
@@ -180,72 +193,110 @@ def main():
             print(f"  跳过: 数据不足 ({T} 天)")
             continue
 
-        # 基准组合：用基准因子池的 IC 加权信号
+        # 基准信号：用前一年数据判断每个基准因子的IC方向（无前视偏差）
+        prev_start = f"{year-1}0101"
+        prev_end = f"{year-1}1231"
+        prev_data = build_tensors(panel, stocks, prev_start, prev_end)
+        prev_base_np = prev_data["base"].numpy()
+        prev_fwd_np = prev_data["fwd"].numpy()
+        prev_mask = prev_data["tradable"].numpy().astype(bool) & np.isfinite(prev_fwd_np)
+
         base_np = data["base"].numpy()
-        fwd_np = data["fwd"].numpy()
-        mask_np = data["tradable"].numpy() & np.isfinite(fwd_np)
+        K = base_np.shape[2]
+        base_ranks = []
+        from scipy.stats import spearmanr as _sp
+        for k in range(K):
+            ranked = cs_rank_np(base_np[:, :, k])
+            # 在前一年数据上算IC方向
+            prev_ranked = cs_rank_np(prev_base_np[:, :, k])
+            ics = []
+            for t in range(len(prev_data["dates"])):
+                valid = prev_mask[t] & np.isfinite(prev_ranked[t])
+                idx_v = np.where(valid)[0]
+                if len(idx_v) < 30:
+                    continue
+                c, _ = _sp(prev_ranked[t, idx_v], prev_fwd_np[t, idx_v])
+                if np.isfinite(c):
+                    ics.append(c)
+            if ics and np.mean(ics) < 0:
+                ranked = 1.0 - ranked
+            base_ranks.append(ranked)
+        base_signal = np.nanmean(np.stack(base_ranks, axis=2), axis=2)
 
-        # 简单信号: 基准因子的截面排名均值
-        base_signal = np.nanmean(base_np, axis=2)  # (T, N)
-
-        # 增强组合：加入通过闸门的因子
-        new_factor_signals = []
-        for expr_str in passed_exprs[:20]:  # 最多用20个
+        # 新因子信号：截面排名后按 IC 方向对齐，再取均值
+        new_ranks = []
+        n_valid_factors = 0
+        for expr_str, direction in passed[:30]:  # 最多用30个
             fv = compute_factor_signal(expr_str, data["inputs"], pset)
-            if fv is not None:
-                new_factor_signals.append(fv.numpy())
+            if fv is None:
+                continue
+            ranked = cs_rank_np(fv.numpy())
+            if direction < 0:
+                ranked = 1.0 - ranked  # 反转方向
+            new_ranks.append(ranked)
+            n_valid_factors += 1
 
-        if new_factor_signals:
-            # 新因子信号: 截面排名均值
-            new_arr = np.stack(new_factor_signals, axis=2)
-            new_signal = np.nanmean(new_arr, axis=2)
-            # 增强信号 = 基准 + 新因子（等权）
-            enhanced_signal = np.nanmean(
-                np.stack([base_signal, new_signal], axis=2), axis=2)
+        if new_ranks:
+            new_signal = np.nanmean(np.stack(new_ranks, axis=2), axis=2)
+            # 增强信号 = 0.5*基准 + 0.5*新因子
+            enhanced_signal = 0.5 * base_signal + 0.5 * new_signal
         else:
             enhanced_signal = base_signal
+            n_valid_factors = 0
 
-        # 计算交易成本（按年份区分印花税）
-        # 佣金双边 5bps + 印花税（2023.8.28前 10bps，之后 5bps）
+        # 交易成本
         stamp = 10 if year < 2024 else 5
-        cost_bps = 5 + stamp  # 单次换仓的总成本
+        cost_bps = 5 + stamp
 
-        # 回测
-        ret_base = backtest_topN(base_signal, data["fwd"], data["buyable"],
-                                  data["tradable"], data["dates"],
-                                  top_n=50, cost_bps=cost_bps)
-        ret_enhanced = backtest_topN(enhanced_signal, data["fwd"], data["buyable"],
-                                      data["tradable"], data["dates"],
-                                      top_n=50, cost_bps=cost_bps)
+        # 回测（多空）
+        ret_base = backtest_long_short(base_signal, data["fwd"],
+                                        data["tradable"], data["dates"],
+                                        top_n=50, cost_bps=cost_bps)
+        ret_enhanced = backtest_long_short(enhanced_signal, data["fwd"],
+                                            data["tradable"], data["dates"],
+                                            top_n=50, cost_bps=cost_bps)
 
         v_base = ret_base[np.isfinite(ret_base)]
         v_enh = ret_enhanced[np.isfinite(ret_enhanced)]
 
         if len(v_base) > 0:
-            # 年化（每5天一个收益）
-            ann_base = v_base.mean() * 50  # 约 50 个周
-            ann_enh = v_enh.mean() * 50
+            # 年化：复利
+            cum_base = np.prod(1 + v_base) - 1
+            cum_enh = np.prod(1 + v_enh) - 1
+            n_periods = len(v_base)
+            ann_factor = 50 / n_periods  # 年化倍数
+            ann_base = (1 + cum_base) ** ann_factor - 1
+            ann_enh = (1 + cum_enh) ** ann_factor - 1
+
+            print(f"  新因子数: {n_valid_factors}")
             print(f"  基准组合年化: {ann_base:+.2%}")
             print(f"  增强组合年化: {ann_enh:+.2%}")
             print(f"  提升: {(ann_enh - ann_base):+.2%}")
-            results_base.append(ann_base)
-            results_enhanced.append(ann_enh)
+            yearly_results.append({
+                "year": year, "ann_base": ann_base, "ann_enh": ann_enh,
+                "n_factors": n_valid_factors,
+            })
 
     # 汇总
-    if results_base:
+    if yearly_results:
         print(f"\n{'='*50}")
-        print(f"E4 汇总 ({len(results_base)} 年)")
-        base_arr = np.array(results_base)
-        enh_arr = np.array(results_enhanced)
+        print(f"E4 汇总 ({len(yearly_results)} 年)")
+        base_arr = np.array([r["ann_base"] for r in yearly_results])
+        enh_arr = np.array([r["ann_enh"] for r in yearly_results])
+        diff = enh_arr - base_arr
         print(f"  基准年均: {base_arr.mean():+.2%} ± {base_arr.std():.2%}")
         print(f"  增强年均: {enh_arr.mean():+.2%} ± {enh_arr.std():.2%}")
-        print(f"  提升年均: {(enh_arr - base_arr).mean():+.2%}")
+        print(f"  提升年均: {diff.mean():+.2%} ± {diff.std():.2%}")
+        print(f"  提升为正的年数: {(diff > 0).sum()}/{len(diff)}")
 
         out = {
-            "years": test_years[:len(results_base)],
-            "base_annual": [float(x) for x in results_base],
-            "enhanced_annual": [float(x) for x in results_enhanced],
-            "n_factors": len(passed_exprs),
+            "yearly": yearly_results,
+            "summary": {
+                "base_mean": float(base_arr.mean()),
+                "enhanced_mean": float(enh_arr.mean()),
+                "improvement_mean": float(diff.mean()),
+                "improvement_positive_years": int((diff > 0).sum()),
+            }
         }
         out_dir = Path("results/e4"); out_dir.mkdir(parents=True, exist_ok=True)
         with open(out_dir / "backtest.json", "w") as f:
