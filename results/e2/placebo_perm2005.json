@@ -1,0 +1,69 @@
+{
+  "perm_seed": 2005,
+  "gp_seed": 42,
+  "n_evals": 2290,
+  "elapsed_s": 916.7675170898438,
+  "n_pass_gate": 0,
+  "top_results": [
+    {
+      "rank": 1,
+      "val_inc_ic": 0.007094530121968764,
+      "val_inc_t": 1.5978085646368219,
+      "passed_gate": false
+    },
+    {
+      "rank": 2,
+      "val_inc_ic": 0.007094530121968764,
+      "val_inc_t": 1.5978085646368219,
+      "passed_gate": false
+    },
+    {
+      "rank": 3,
+      "val_inc_ic": 0.007094530121968764,
+      "val_inc_t": 1.5978085646368219,
+      "passed_gate": false
+    },
+    {
+      "rank": 4,
+      "val_inc_ic": 0.007094530121968764,
+      "val_inc_t": 1.5978085646368219,
+      "passed_gate": false
+    },
+    {
+      "rank": 5,
+      "val_inc_ic": 0.009022563972889799,
+      "val_inc_t": 1.7320698612032075,
+      "passed_gate": false
+    },
+    {
+      "rank": 6,
+      "val_inc_ic": 0.0036298144253404325,
+      "val_inc_t": 0.7795289252539632,
+      "passed_gate": false
+    },
+    {
+      "rank": 7,
+      "val_inc_ic": 0.0075763006873911486,
+      "val_inc_t": 1.5754059975617896,
+      "passed_gate": false
+    },
+    {
+      "rank": 8,
+      "val_inc_ic": 0.005712889907635747,
+      "val_inc_t": 1.3657554678351678,
+      "passed_gate": false
+    },
+    {
+      "rank": 9,
+      "val_inc_ic": 0.0023669503385034965,
+      "val_inc_t": 0.5459422886043467,
+      "passed_gate": false
+    },
+    {
+      "rank": 10,
+      "val_inc_ic": 0.010736975230892367,
+      "val_inc_t": 2.9293883889867063,
+      "passed_gate": false
+    }
+  ]
+}

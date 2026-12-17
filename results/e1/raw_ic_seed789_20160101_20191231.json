@@ -1,0 +1,310 @@
+{
+  "mode": "raw_ic",
+  "seed": 789,
+  "train": "20160101~20181231",
+  "val": "20190101~20191231",
+  "n_unique_evals": 2567,
+  "elapsed_s": 514.241019487381,
+  "top_factors": [
+    {
+      "rank": 1,
+      "expr": "Add(Div(TsCorr(close_adj, low_adj, W10), TsStd(turnover_rate_f, WId(WId(W5)))), Sub(TsCorr(close_adj, low_adj, W10), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 19,
+      "fitness": 0.8648399290691552,
+      "train_raw": {
+        "mean": 0.10926730343632057,
+        "icir": 0.9598399290691552,
+        "t_nw": 14.729469554053656,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.12262140122098285,
+        "icir": 0.891650214247581,
+        "t_nw": 7.679396274013527,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.045650664611874135,
+        "icir": 0.5557366544140989,
+        "t_nw": 8.799867762522382,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.03091272372666922,
+        "icir": 0.35012901306059274,
+        "t_nw": 3.175029194596975,
+        "n": 224
+      }
+    },
+    {
+      "rank": 2,
+      "expr": "Add(Div(TsCorr(close_adj, low_adj, W10), TsStd(turnover_rate_f, WId(W10))), Sub(TsCorr(close_adj, low_adj, W10), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 18,
+      "fitness": 0.8634981180556522,
+      "train_raw": {
+        "mean": 0.11133148868061021,
+        "icir": 0.9534981180556522,
+        "t_nw": 14.580128018688463,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.12228909647093383,
+        "icir": 0.8486392302768487,
+        "t_nw": 7.252950172128783,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.047409903802238765,
+        "icir": 0.5791057959989835,
+        "t_nw": 8.912804185078707,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.030776137322684922,
+        "icir": 0.3413594523352719,
+        "t_nw": 3.0353736563886096,
+        "n": 224
+      }
+    },
+    {
+      "rank": 3,
+      "expr": "Add(Div(TsCorr(close_adj, low_adj, W10), TsStd(turnover_rate_f, WId(WId(W5)))), Sub(TsCorr(close_adj, low_adj, WId(W5)), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 20,
+      "fitness": 0.8614355183974183,
+      "train_raw": {
+        "mean": 0.11093399000574104,
+        "icir": 0.9614355183974183,
+        "t_nw": 14.811135379268912,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.12129510200138324,
+        "icir": 0.8972290232712861,
+        "t_nw": 7.726469360138153,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.04720999857367572,
+        "icir": 0.5656708692463357,
+        "t_nw": 8.821288556587168,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.02980149451395659,
+        "icir": 0.3426259074414958,
+        "t_nw": 3.139851151100432,
+        "n": 224
+      }
+    },
+    {
+      "rank": 4,
+      "expr": "Add(TsMin(Neg(CsZscore(turnover_rate_f)), W10), Sub(TsCorr(close_adj, low_adj, W10), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 14,
+      "fitness": 0.8526047293835732,
+      "train_raw": {
+        "mean": 0.10972617420397698,
+        "icir": 0.9226047293835733,
+        "t_nw": 13.948903312470083,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.1134822460290263,
+        "icir": 0.7614156399971448,
+        "t_nw": 6.400387371279512,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.04142821232627404,
+        "icir": 0.5063085821894276,
+        "t_nw": 8.090923772319753,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.030276355892972832,
+        "icir": 0.36102419952726866,
+        "t_nw": 3.352644848557941,
+        "n": 224
+      }
+    },
+    {
+      "rank": 5,
+      "expr": "Add(TsMin(Neg(CsZscore(turnover_rate_f)), WId(W5)), Sub(TsCorr(close_adj, low_adj, W10), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 15,
+      "fitness": 0.8482012609694036,
+      "train_raw": {
+        "mean": 0.1075431943230644,
+        "icir": 0.9232012609694036,
+        "t_nw": 14.092366626001526,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.11745716010625942,
+        "icir": 0.8044912648421862,
+        "t_nw": 6.802027652779242,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.03738966997722714,
+        "icir": 0.46079679706066545,
+        "t_nw": 7.689978137745665,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.02896811292013905,
+        "icir": 0.3400322140158521,
+        "t_nw": 3.4030015750902325,
+        "n": 224
+      }
+    },
+    {
+      "rank": 6,
+      "expr": "Add(TsMin(Neg(CsZscore(turnover_rate_f)), WId(W10)), Sub(TsCorr(close_adj, low_adj, W10), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 15,
+      "fitness": 0.8476047293835733,
+      "train_raw": {
+        "mean": 0.10972617420397698,
+        "icir": 0.9226047293835733,
+        "t_nw": 13.948903312470083,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.1134822460290263,
+        "icir": 0.7614156399971448,
+        "t_nw": 6.400387371279512,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.04142821232627404,
+        "icir": 0.5063085821894276,
+        "t_nw": 8.090923772319753,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.030276355892972832,
+        "icir": 0.36102419952726866,
+        "t_nw": 3.352644848557941,
+        "n": 224
+      }
+    },
+    {
+      "rank": 7,
+      "expr": "Add(TsMin(Neg(CsZscore(turnover_rate_f)), WId(WId(W10))), Sub(TsCorr(close_adj, low_adj, W10), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 16,
+      "fitness": 0.8426047293835733,
+      "train_raw": {
+        "mean": 0.10972617420397698,
+        "icir": 0.9226047293835733,
+        "t_nw": 13.948903312470083,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.1134822460290263,
+        "icir": 0.7614156399971448,
+        "t_nw": 6.400387371279512,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.04142821232627404,
+        "icir": 0.5063085821894276,
+        "t_nw": 8.090923772319753,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.030276355892972832,
+        "icir": 0.36102419952726866,
+        "t_nw": 3.352644848557941,
+        "n": 224
+      }
+    },
+    {
+      "rank": 8,
+      "expr": "Add(TsMin(Neg(CsZscore(turnover_rate_f)), WId(WId(WId(W5)))), Sub(TsCorr(close_adj, low_adj, W10), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 17,
+      "fitness": 0.8382012609694036,
+      "train_raw": {
+        "mean": 0.1075431943230644,
+        "icir": 0.9232012609694036,
+        "t_nw": 14.092366626001526,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.11745716010625942,
+        "icir": 0.8044912648421862,
+        "t_nw": 6.802027652779242,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.03738966997722714,
+        "icir": 0.46079679706066545,
+        "t_nw": 7.689978137745665,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.02896811292013905,
+        "icir": 0.3400322140158521,
+        "t_nw": 3.4030015750902325,
+        "n": 224
+      }
+    },
+    {
+      "rank": 9,
+      "expr": "Add(TsMin(Neg(CsZscore(turnover_rate_f)), WId(WId(WId(W10)))), Sub(TsCorr(close_adj, low_adj, W10), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 17,
+      "fitness": 0.8376047293835733,
+      "train_raw": {
+        "mean": 0.10972617420397698,
+        "icir": 0.9226047293835733,
+        "t_nw": 13.948903312470083,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.1134822460290263,
+        "icir": 0.7614156399971448,
+        "t_nw": 6.400387371279512,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.04142821232627404,
+        "icir": 0.5063085821894276,
+        "t_nw": 8.090923772319753,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.030276355892972832,
+        "icir": 0.36102419952726866,
+        "t_nw": 3.352644848557941,
+        "n": 224
+      }
+    },
+    {
+      "rank": 10,
+      "expr": "Add(TsMin(Neg(CsZscore(turnover_rate_f)), WId(WId(WId(W5)))), Sub(TsCorr(close_adj, low_adj, WId(W10)), Log(CsZscore(turnover_rate_f))))",
+      "nodes": 18,
+      "fitness": 0.8332012609694036,
+      "train_raw": {
+        "mean": 0.1075431943230644,
+        "icir": 0.9232012609694036,
+        "t_nw": 14.092366626001526,
+        "n": 722
+      },
+      "val_raw": {
+        "mean": 0.11745716010625942,
+        "icir": 0.8044912648421862,
+        "t_nw": 6.802027652779242,
+        "n": 235
+      },
+      "train_inc": {
+        "mean": 0.03738966997722714,
+        "icir": 0.46079679706066545,
+        "t_nw": 7.689978137745665,
+        "n": 711
+      },
+      "val_inc": {
+        "mean": 0.02896811292013905,
+        "icir": 0.3400322140158521,
+        "t_nw": 3.4030015750902325,
+        "n": 224
+      }
+    }
+  ]
+}
