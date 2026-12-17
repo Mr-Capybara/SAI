@@ -1,0 +1,126 @@
+E1 v2: 42 任务, workers=14, budget=3000
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+  train: 732天 20150105~20171229, 有效标签 96.1%
+  val: 243天 20180102~20181228, 有效标签 94.6%
+  test: 244天 20190102~20191231, 有效标签 95.2%
+  股票: 800只, 基准池: 7个
+  train: 731天 20160104~20181228, 有效标签 98.3%
+  val: 244天 20190102~20191231, 有效标签 96.2%
+  test: 243天 20200102~20201231, 有效标签 95.6%
+  股票: 800只, 基准池: 7个
+  train: 730天 20180102~20201231, 有效标签 97.8%
+  val: 243天 20210104~20211231, 有效标签 96.7%
+  test: 242天 20220104~20221230, 有效标签 95.7%
+  股票: 800只, 基准池: 7个
+  train: 730天 20190102~20211231, 有效标签 99.1%
+  val: 242天 20220104~20221230, 有效标签 95.8%
+  test: 242天 20230103~20231229, 有效标签 94.3%
+  股票: 800只, 基准池: 7个
+  train: 728天 20200102~20221230, 有效标签 98.8%
+  val: 242天 20230103~20231229, 有效标签 95.8%
+  test: 242天 20240102~20241231, 有效标签 93.3%
+  股票: 800只, 基准池: 7个
+  train: 727天 20210104~20231229, 有效标签 98.6%
+  val: 242天 20240102~20241231, 有效标签 94.9%
+  test: 243天 20250102~20251231, 有效标签 92.6%
+  股票: 800只, 基准池: 7个
+  [1/42] incremental_seed456_20150101_20181231: ok (2511s), 总耗时 2511s
+  [2/42] raw_ic_seed42_20150101_20181231: ok (2692s), 总耗时 2692s
+  [3/42] raw_ic_seed456_20150101_20181231: ok (2883s), 总耗时 2883s
+  [4/42] raw_ic_seed456_20160101_20191231: ok (3096s), 总耗时 3096s
+  [5/42] incremental_seed42_20170101_20201231: ok (3204s), 总耗时 3204s
+  [6/42] raw_ic_seed123_20160101_20191231: ok (3309s), 总耗时 3309s
+  [7/42] incremental_seed42_20160101_20191231: ok (3360s), 总耗时 3360s
+  [8/42] raw_ic_seed42_20170101_20201231: ok (3714s), 总耗时 3714s
+  [9/42] incremental_seed123_20160101_20191231: ok (3765s), 总耗时 3765s
+  [10/42] incremental_seed123_20150101_20181231: ok (3906s), 总耗时 3906s
+  [11/42] incremental_seed456_20160101_20191231: ok (4434s), 总耗时 4434s
+  [12/42] incremental_seed42_20150101_20181231: ok (4452s), 总耗时 4452s
+  [13/42] raw_ic_seed123_20150101_20181231: ok (4803s), 总耗时 4803s
+  [14/42] raw_ic_seed42_20160101_20191231: ok (4988s), 总耗时 4988s
+  [15/42] incremental_seed456_20170101_20201231: ok (2274s), 总耗时 5369s
+  [16/42] raw_ic_seed456_20170101_20201231: ok (2519s), 总耗时 5402s
+  [17/42] incremental_seed123_20170101_20201231: ok (3102s), 总耗时 5794s
+  [18/42] incremental_seed42_20180101_20211231: ok (2556s), 总耗时 5865s
+  [19/42] raw_ic_seed123_20180101_20211231: ok (2779s), 总耗时 6139s
+  [20/42] raw_ic_seed123_20170101_20201231: ok (3648s), 总耗时 6159s
+  [21/42] incremental_seed456_20180101_20211231: ok (2355s), 总耗时 6261s
+=== resume 2026年 12月 17日 星期四 13:52:56 CST ===
+E1 v2: 42 任务, workers=14, budget=3000
+  [1/42] incremental_seed456_20150101_20181231: skip (0s), 总耗时 0s
+  [2/42] incremental_seed42_20180101_20211231: skip (0s), 总耗时 0s
+  [3/42] incremental_seed42_20160101_20191231: skip (0s), 总耗时 0s
+  [4/42] raw_ic_seed456_20170101_20201231: skip (0s), 总耗时 0s
+  [5/42] raw_ic_seed123_20170101_20201231: skip (0s), 总耗时 0s
+  [6/42] incremental_seed123_20170101_20201231: skip (0s), 总耗时 0s
+  [7/42] raw_ic_seed42_20160101_20191231: skip (0s), 总耗时 0s
+  [8/42] raw_ic_seed42_20150101_20181231: skip (0s), 总耗时 0s
+  [9/42] raw_ic_seed123_20150101_20181231: skip (0s), 总耗时 0s
+  [10/42] raw_ic_seed456_20150101_20181231: skip (0s), 总耗时 0s
+  [11/42] incremental_seed123_20150101_20181231: skip (0s), 总耗时 0s
+  [12/42] raw_ic_seed456_20160101_20191231: skip (0s), 总耗时 0s
+  [13/42] incremental_seed456_20180101_20211231: skip (0s), 总耗时 0s
+  [14/42] incremental_seed123_20160101_20191231: skip (0s), 总耗时 0s
+  [15/42] incremental_seed456_20160101_20191231: skip (0s), 总耗时 0s
+  [16/42] raw_ic_seed123_20180101_20211231: skip (0s), 总耗时 0s
+  [17/42] raw_ic_seed42_20170101_20201231: skip (0s), 总耗时 0s
+  [18/42] incremental_seed42_20170101_20201231: skip (0s), 总耗时 0s
+  [19/42] raw_ic_seed123_20160101_20191231: skip (0s), 总耗时 0s
+  [20/42] incremental_seed456_20170101_20201231: skip (0s), 总耗时 0s
+  [21/42] incremental_seed42_20150101_20181231: skip (0s), 总耗时 0s
+  [22/42] raw_ic_seed123_20200101_20231231: ok (2051s), 总耗时 2051s
+  [23/42] incremental_seed456_20190101_20221231: ok (2418s), 总耗时 2418s
+  [24/42] incremental_seed42_20200101_20231231: ok (2474s), 总耗时 2474s
+  [25/42] incremental_seed123_20190101_20221231: ok (2585s), 总耗时 2585s
+  [26/42] raw_ic_seed42_20200101_20231231: ok (2640s), 总耗时 2640s
+  [27/42] raw_ic_seed123_20190101_20221231: ok (2709s), 总耗时 2709s
+  [28/42] incremental_seed123_20180101_20211231: ok (2817s), 总耗时 2817s
+  [29/42] incremental_seed123_20200101_20231231: ok (2822s), 总耗时 2822s
+  [30/42] raw_ic_seed456_20180101_20211231: ok (3222s), 总耗时 3222s
+  [31/42] incremental_seed42_20190101_20221231: ok (3566s), 总耗时 3566s
+  [32/42] raw_ic_seed42_20190101_20221231: ok (3664s), 总耗时 3664s
+  [33/42] raw_ic_seed42_20180101_20211231: ok (3692s), 总耗时 3692s
+  [34/42] raw_ic_seed456_20190101_20221231: ok (3704s), 总耗时 3704s
+  [35/42] raw_ic_seed456_20200101_20231231: ok (3806s), 总耗时 3806s
+  [36/42] incremental_seed456_20200101_20231231: ok (2663s), 总耗时 4714s
+  [37/42] raw_ic_seed123_20210101_20241231: ok (2228s), 总耗时 4812s
+  [38/42] raw_ic_seed42_20210101_20241231: ok (2692s), 总耗时 5111s
+  [39/42] raw_ic_seed456_20210101_20241231: ok (2575s), 总耗时 5284s
+  [40/42] incremental_seed42_20210101_20241231: ok (2817s), 总耗时 5291s
+  [41/42] incremental_seed123_20210101_20241231: ok (3041s), 总耗时 5681s
+  [42/42] incremental_seed456_20210101_20241231: ok (3178s), 总耗时 5995s

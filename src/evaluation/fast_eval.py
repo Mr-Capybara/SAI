@@ -65,10 +65,38 @@ def fast_rank_ic_series(factor: np.ndarray, ret: np.ndarray,
 # 增量 IC（偏秩相关 / partial rank correlation）
 # =====================================================================
 
+def _base_basis(base_factors, t, idx, K, cache):
+    """
+    返回 Z=[1, R(base)] 在有效股票 idx 上的正交基 U_eff。
+    cache 为 dict 时按 (t, idx 的哈希) 缓存：同一天候选的有效股票集合多数相同，
+    基准投影只需算一次。
+    """
+    key = None
+    if cache is not None:
+        key = (t, hash(idx.tobytes()))
+        hit = cache.get(key)
+        if hit is not None:
+            return hit
+    n = len(idx)
+    base_ranks = np.column_stack([
+        _avg_rank(base_factors[t, idx, k].astype(np.float64)) for k in range(K)
+    ])
+    Z = np.column_stack([np.ones(n), base_ranks])
+    U, s, _ = np.linalg.svd(Z, full_matrices=False)
+    tol = s[0] * 1e-10 if s[0] > 0 else 1e-10
+    U_eff = U[:, :int(np.sum(s > tol))]
+    if cache is not None:
+        if len(cache) > 20000:   # 防止内存无限增长
+            cache.clear()
+        cache[key] = U_eff
+    return U_eff
+
+
 def fast_incremental_ic_series(factor: np.ndarray, ret: np.ndarray,
                                base_factors: np.ndarray,
                                mask: np.ndarray,
                                min_resid_var_ratio: float = 1e-6,
+                               cache: dict = None,
                                ) -> np.ndarray:
     """
     逐日偏秩相关 (partial rank IC)。
@@ -111,21 +139,9 @@ def fast_incremental_ic_series(factor: np.ndarray, ret: np.ndarray,
         # 1. 取截面平均秩
         f_rank = _avg_rank(f)
         r_rank = _avg_rank(r)
-        base_ranks = np.column_stack([
-            _avg_rank(base_factors[t, idx, k].astype(np.float64))
-            for k in range(K)
-        ])
 
-        # 2. 控制矩阵 Z = [intercept, R(base)]
-        n = len(idx)
-        Z = np.column_stack([np.ones(n), base_ranks])  # (n, K+1)
-
-        # 3. SVD 截断投影
-        U, s, Vt = np.linalg.svd(Z, full_matrices=False)
-        # 保留奇异值 > max(s) * 1e-10 的列
-        tol = s[0] * 1e-10 if s[0] > 0 else 1e-10
-        rank_eff = np.sum(s > tol)
-        U_eff = U[:, :rank_eff]
+        # 2-3. 控制矩阵 Z = [1, R(base)] 的正交基（只依赖基准、收益和掩码，可缓存）
+        U_eff = _base_basis(base_factors, t, idx, K, cache)
 
         # M_Z x = x - U_eff @ (U_eff' @ x)
         f_resid = f_rank - U_eff @ (U_eff.T @ f_rank)
@@ -196,9 +212,10 @@ def compute_fitness_raw(factor_np, fwd_np, mask_np, node_count,
 
 def compute_fitness_incremental(factor_np, fwd_np, base_np, mask_np,
                                 node_count, turnover_penalty=0.1,
-                                parsimony=0.005):
+                                parsimony=0.005, cache=None):
     """增量适应度 = |inc_ICIR| - turnover * mean_to - parsimony * nodes。"""
-    ics = fast_incremental_ic_series(factor_np, fwd_np, base_np, mask_np)
+    ics = fast_incremental_ic_series(factor_np, fwd_np, base_np, mask_np,
+                                     cache=cache)
     valid = ics[np.isfinite(ics)]
     if len(valid) < 20:
         return -999.0

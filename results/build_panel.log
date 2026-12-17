@@ -1,0 +1,31 @@
+/home/yinzehua/project/SAI/src/data/build_panel.py:129: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  panel["is_suspended"] = panel["is_suspended"].fillna(False).astype(bool)
+=== 合并 daily ===
+  daily: 读取 4117 个文件 ...
+  daily: 14717717 行
+=== 合并 adj_factor ===
+  adj_factor: 读取 4117 个文件 ...
+  adj_factor: 15025020 行
+=== 合并 daily_basic ===
+  daily_basic: 读取 4117 个文件 ...
+  daily_basic: 14626944 行
+=== 构建面板 ===
+=== 合并 stk_limit ===
+  stk_limit: 读取 4117 个文件 ...
+  stk_limit: 15120016 行
+=== 合并 suspend_d ===
+  suspend_d: 读取 4117 个文件 ...
+  suspend_d: 471043 行
+=== ST 标记 ===
+=== 上市信息 ===
+=== 计算前向收益 ===
+  fwd_ret_5d 覆盖率: 98.37%
+  buyable 比例: 87.95%
+=== 行业映射 ===
+  行业覆盖率: 99.75%（最新归属，非时点）
+
+=== 面板已保存: /home/yinzehua/project/SAI/data_store/processed/panel.parquet ===
+  形状: (14717717, 48)
+  日期范围: 20100104 ~ 20261216
+  股票数: 5864
+  tradable 比例: 89.42%

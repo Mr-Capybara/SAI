@@ -126,7 +126,7 @@ def main():
         suspend_s[["ts_code", "trade_date", "is_suspended"]].drop_duplicates(),
         on=["ts_code", "trade_date"], how="left",
     )
-    panel["is_suspended"] = panel["is_suspended"].fillna(False)
+    panel["is_suspended"] = panel["is_suspended"].fillna(False).astype(bool)
 
     # --- 7. ST 标记 ---
     print("=== ST 标记 ===")
@@ -145,12 +145,22 @@ def main():
     )
     # 上市不足 250 个交易日（使用交易日历计数而非自然日）
     all_trade_dates = sorted(panel["trade_date"].unique())
+    td_array = np.array(all_trade_dates)
     td_index = {d: i for i, d in enumerate(all_trade_dates)}
-    list_dates_mapped = panel["list_date"].map(td_index)
     cur_dates_mapped = panel["trade_date"].map(td_index)
-    # 若 list_date 早于数据起始日，用第一个交易日代替（保守估计）
-    list_dates_mapped = list_dates_mapped.fillna(0)
-    panel["trading_days_listed"] = cur_dates_mapped - list_dates_mapped
+
+    # 用 searchsorted 找上市日在日历中的位置（上市日非交易日时取下一个交易日）
+    list_str = panel["list_date"].fillna("19000101").astype(str).values
+    list_pos = np.searchsorted(td_array, list_str, side="left").astype(np.int64)
+    # 早于数据起始日上市的股票：日历外部分用工作日数近似（略高估上市天数，
+    # 只影响 2010 年的新股标记；实验窗口最早从 2015 年开始）
+    pre = list_str < td_array[0]
+    if pre.any():
+        d0 = np.datetime64(pd.Timestamp(str(td_array[0])).date())
+        ld = pd.to_datetime(pd.Series(list_str[pre]), format="%Y%m%d", errors="coerce")
+        ld = ld.fillna(pd.Timestamp("1900-01-01")).values.astype("datetime64[D]")
+        list_pos[pre] = -np.busday_count(ld, d0)
+    panel["trading_days_listed"] = cur_dates_mapped.values - list_pos
     panel["is_new"] = panel["trading_days_listed"] < 250
 
     # --- 9. 可交易性掩码 ---
@@ -161,29 +171,33 @@ def main():
         & ~panel["is_suspended"]
     )
 
-    # --- 10. 前向收益（5 日 VWAP-to-VWAP）---
+    # --- 10. 前向收益（5 日 VWAP-to-VWAP，按交易日历对齐）---
     print("=== 计算前向收益 ===")
-    # 按股票分组，用 shift 计算 T+1 到 T+6 的 VWAP 收益
-    panel.sort_values(["ts_code", "trade_date"], inplace=True)
-    grouped = panel.groupby("ts_code")
+    # 按交易日历取 T+1（买入）和 T+6（卖出）对应的日期，再按 (ts_code, 日期) 查价。
+    # 若股票在该日无行情（停牌/退市），标签为 NaN，不跨越停牌缺口。
+    n_td = len(td_array)
+    cur_pos = cur_dates_mapped.values.astype(np.int64)
+    pos1, pos6 = cur_pos + 1, cur_pos + 6
+    panel["entry_date"] = np.where(pos1 < n_td, td_array[np.minimum(pos1, n_td - 1)], None)
+    panel["exit_date"] = np.where(pos6 < n_td, td_array[np.minimum(pos6, n_td - 1)], None)
 
-    # T+1 日的 VWAP（买入价）
-    panel["vwap_adj_next1"] = grouped["vwap_adj"].shift(-1)
-    # T+6 日的 VWAP（卖出价，持有 5 天）
-    panel["vwap_adj_next6"] = grouped["vwap_adj"].shift(-6)
-    # 5 日前向收益
-    panel["fwd_ret_5d"] = np.where(
-        panel["vwap_adj_next1"] > 0,
-        panel["vwap_adj_next6"] / panel["vwap_adj_next1"] - 1,
-        np.nan,
-    )
-    panel.drop(columns=["vwap_adj_next1", "vwap_adj_next6"], inplace=True)
+    price = panel[["ts_code", "trade_date", "vwap_adj", "hit_uplimit", "is_suspended"]]
+    buy = price.rename(columns={"trade_date": "entry_date", "vwap_adj": "_vwap_in",
+                                "hit_uplimit": "_up_in", "is_suspended": "_susp_in"})
+    sell = price[["ts_code", "trade_date", "vwap_adj", "is_suspended"]].rename(
+        columns={"trade_date": "exit_date", "vwap_adj": "_vwap_out", "is_suspended": "_susp_out"})
+    panel = panel.merge(buy, on=["ts_code", "entry_date"], how="left")
+    panel = panel.merge(sell, on=["ts_code", "exit_date"], how="left")
 
-    # T+1 日涨停标记（不可买入）
-    panel["next1_hit_uplimit"] = grouped["hit_uplimit"].shift(-1)
-    # 可买入 = tradable 且 T+1 日未涨停
-    panel["buyable"] = panel["tradable"] & (panel["next1_hit_uplimit"] != True)
-    panel.drop(columns=["next1_hit_uplimit"], inplace=True)
+    ok = ((panel["_vwap_in"] > 0) & (panel["_vwap_out"] > 0)
+          & (panel["_susp_in"] != True) & (panel["_susp_out"] != True))
+    panel["fwd_ret_5d"] = np.where(ok, panel["_vwap_out"] / panel["_vwap_in"] - 1, np.nan)
+
+    # 可买入 = tradable 且 T+1 日有行情、未停牌、未涨停
+    panel["buyable"] = (panel["tradable"] & panel["_vwap_in"].notna()
+                        & (panel["_susp_in"] != True) & (panel["_up_in"] != True))
+    panel.drop(columns=["_vwap_in", "_vwap_out", "_up_in", "_susp_in", "_susp_out"],
+               inplace=True)
 
     print(f"  fwd_ret_5d 覆盖率: {panel['fwd_ret_5d'].notna().mean():.2%}")
     print(f"  buyable 比例: {panel['buyable'].mean():.2%}")
@@ -194,28 +208,16 @@ def main():
     if sw_members_path.exists():
         sw = pd.read_parquet(sw_members_path)
         # 列: l1_code, l1_name, ts_code, name, in_date, out_date, is_new
-        sw["out_date"] = sw["out_date"].fillna("20991231")
-
-        # 去重：按 (ts_code, l1_code, in_date) 保留唯一记录
-        sw_uniq = sw.drop_duplicates(["ts_code", "l1_code", "in_date"])
-
-        # 时点行业：trade_date >= in_date 且 trade_date <= out_date
-        # 对每只股票，找 in_date <= trade_date 的最晚一条记录
-        panel_dates = panel[["ts_code", "trade_date"]].copy()
-        panel_dates["_idx"] = panel_dates.index
-
-        sw_slim = sw_uniq[["ts_code", "l1_code", "in_date", "out_date"]].copy()
-        merged = panel_dates.merge(sw_slim, on="ts_code", how="inner")
-        # 筛选时点有效的记录
-        in_range = (merged["trade_date"] >= merged["in_date"]) & \
-                   (merged["trade_date"] <= merged["out_date"])
-        merged = merged[in_range]
-        # 取每个 _idx 的最晚 in_date（最新归属）
-        merged = merged.sort_values("in_date").groupby("_idx").last().reset_index()
-
-        panel["sw_industry"] = np.nan
-        panel.loc[merged["_idx"].values, "sw_industry"] = merged["l1_code"].values
-        print(f"  行业覆盖率: {panel['sw_industry'].notna().mean():.2%}")
+        # 已知局限：index_member_all 仅返回当前归属（is_new='N' 返回空），
+        # 每只股票一条记录，无法做时点行业。此处用最新归属并在论文中说明。
+        # 行业目前只用于描述性分析，不进入基准池或适应度。
+        sw_latest = (sw.drop_duplicates(["ts_code", "l1_code", "in_date"])
+                       .sort_values("in_date").groupby("ts_code").last().reset_index())
+        panel = panel.merge(
+            sw_latest[["ts_code", "l1_code"]].rename(columns={"l1_code": "sw_industry"}),
+            on="ts_code", how="left",
+        )
+        print(f"  行业覆盖率: {panel['sw_industry'].notna().mean():.2%}（最新归属，非时点）")
     else:
         panel["sw_industry"] = np.nan
         print("  [WARN] 行业成分数据不存在")
