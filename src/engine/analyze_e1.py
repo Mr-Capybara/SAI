@@ -57,6 +57,55 @@ def top_k(cands, key, k=TOP_K):
     return sorted(c, key=lambda x: x[key], reverse=True)[:k]
 
 
+DISTINCT_CORR = 0.9   # 信号相关超过此值视为同一信号
+
+
+def _signal_rs(expr, period, pset, cache):
+    """在给定期间上求信号并做截面秩标准化；带缓存。"""
+    if expr in cache:
+        return cache[expr]
+    try:
+        func = deap_gp.compile(deap_gp.PrimitiveTree.from_string(expr, pset), pset)
+        fv = eval_on(func, period)
+        if fv is None:
+            rs = None
+        else:
+            rs = rank_std(fv, period["tradable"].numpy())
+    except Exception:
+        rs = None
+    cache[expr] = rs
+    return rs
+
+
+def select_distinct(cands, key, data, pset, k=TOP_K, corr_thr=DISTINCT_CORR,
+                    cache=None):
+    """
+    按训练期分数从高到低，贪心选取 k 个训练期截面秩相关 < corr_thr 的不同信号。
+    相关性只用训练期计算，不使用验证/测试信息。
+    """
+    if cache is None:
+        cache = {}
+    tr = data["train"]
+    chosen, chosen_rs = [], []
+    for c in sorted([x for x in cands if x[key] > -900],
+                    key=lambda x: x[key], reverse=True):
+        if len(chosen) >= k:
+            break
+        rs = _signal_rs(c["expr"], tr, pset, cache)
+        if rs is None:
+            continue
+        dup = False
+        for s in chosen_rs:
+            v = np.isfinite(rs) & np.isfinite(s)
+            if v.sum() > 1000 and abs(np.corrcoef(rs[v], s[v])[0, 1]) > corr_thr:
+                dup = True
+                break
+        if not dup:
+            chosen.append(c)
+            chosen_rs.append(rs)
+    return chosen
+
+
 def rank_std(x, universe):
     """
     截面平均秩再标准化；universe 为当日可交易股票（不依赖未来标签）。
@@ -92,11 +141,12 @@ def fm_tstat(f_rs, base_rs, fwd, mask):
     return newey_west_t(pd.Series(coefs))
 
 
-def ridge_rankic(feats, fwd, mask, n_hist):
+def ridge_rankic(feats, fwd, mask, n_hist, eval_mask=None):
     """
     滚动岭回归的逐日样本外 RankIC。
     feats: (T, N, P) 秩标准化特征，前 n_hist 天是历史（仅用于拟合），之后是评估期。
     在评估期第 t 天，只用 exit 已到期的样本（t' ≤ t − LABEL_LAG）拟合。
+    eval_mask: 评估期统一的股票掩码（B 与 B+S 必须用同一批股票/日期）。
     返回评估期 (T − n_hist,) 的 RankIC 序列。
     """
     T, N, P = feats.shape
@@ -116,6 +166,8 @@ def ridge_rankic(feats, fwd, mask, n_hist):
         if beta is None:
             continue
         v = mask[t] & np.isfinite(fwd[t]) & np.all(np.isfinite(feats[t]), axis=1)
+        if eval_mask is not None:
+            v = v & eval_mask[t]
         if v.sum() < 30:
             continue
         pred = feats[t, v] @ beta
@@ -194,12 +246,16 @@ def downstream(data, selected):
     univ = np.concatenate([va["tradable"].numpy(), te["tradable"].numpy()])
     base_rs = rank_std(base, univ)
     n_hist = len(va["dates"])
-    ic_b = ridge_rankic(base_rs, fwd, mask, n_hist)
     if not selected:
+        ic_b = ridge_rankic(base_rs, fwd, mask, n_hist)
         return ic_b, ic_b.copy()
     new = np.stack([rank_std(np.concatenate([s["_val"], s["_test"]]), univ)
                     for s in selected], axis=2)
-    ic_bs = ridge_rankic(np.concatenate([base_rs, new], axis=2), fwd, mask, n_hist)
+    feats_all = np.concatenate([base_rs, new], axis=2)
+    # 统一评估集：B 与 B+S 必须在完全相同的日期和股票上比较
+    common = mask & np.isfinite(fwd) & np.all(np.isfinite(feats_all), axis=2)
+    ic_b = ridge_rankic(base_rs, fwd, mask, n_hist, eval_mask=common)
+    ic_bs = ridge_rankic(feats_all, fwd, mask, n_hist, eval_mask=common)
     return ic_b, ic_bs
 
 
@@ -217,8 +273,10 @@ def analyze_pair(seed, w, pset):
              "3_inc_raw": (inc, "fit_raw"), "4_inc_inc": (inc, "fit_inc")}
     out = {"seed": seed, "test_year": w[4][:4], "n_budget": n_budget, "cells": {}}
     ic_b = None
+    sig_cache = {}
     for cell, (cands, key) in cells.items():
-        recs = admit(top_k(cands, key), data, pset, key)
+        sent = select_distinct(cands, key, data, pset, cache=sig_cache)
+        recs = admit(sent, data, pset, key)
         sel = dedupe_admitted(recs, data)
         b, bs = downstream(data, sel)
         ic_b = b if ic_b is None else ic_b
