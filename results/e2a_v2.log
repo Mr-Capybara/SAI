@@ -1,0 +1,22 @@
+[perm 2005] valid=1296 sent=10 pass=0 dedup=0 t=1878s
+[perm 2013] valid=1358 sent=10 pass=0 dedup=0 t=1929s
+[perm 2009] valid=1414 sent=10 pass=0 dedup=0 t=2110s
+[perm 2011] valid=1332 sent=10 pass=0 dedup=0 t=2200s
+[perm 2003] valid=1587 sent=10 pass=0 dedup=0 t=2348s
+[perm 2004] valid=1752 sent=10 pass=0 dedup=0 t=2681s
+[perm 2002] valid=1926 sent=10 pass=0 dedup=0 t=2969s
+[perm 2012] valid=1577 sent=10 pass=0 dedup=0 t=2994s
+[perm 2007] valid=2368 sent=10 pass=0 dedup=0 t=3158s
+[perm 2006] valid=1581 sent=10 pass=0 dedup=0 t=3292s
+[perm 2001] valid=2312 sent=10 pass=0 dedup=0 t=3567s
+[perm 2017] valid=1335 sent=10 pass=0 dedup=0 t=1787s
+[perm 2018] valid=1465 sent=10 pass=0 dedup=0 t=1735s
+[perm 2008] valid=1642 sent=10 pass=0 dedup=0 t=4171s
+[perm 2000] valid=1638 sent=10 pass=0 dedup=0 t=4205s
+[perm 2014] valid=1715 sent=10 pass=0 dedup=0 t=2836s
+[perm 2010] valid=1859 sent=10 pass=0 dedup=0 t=4880s
+[perm 2019] valid=1439 sent=10 pass=0 dedup=0 t=2335s
+[perm 2016] valid=1608 sent=10 pass=0 dedup=0 t=3001s
+[perm 2015] valid=2135 sent=10 pass=0 dedup=0 t=3748s
+
+=== E2a 完成: 20 次置换, 共 0 个因子通过准入, 5884s ===

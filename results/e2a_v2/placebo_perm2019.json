@@ -1,0 +1,9 @@
+{
+  "perm_seed": 2019,
+  "gp_seed": 42,
+  "n_valid": 1439,
+  "n_sent": 10,
+  "n_pass_gate": 0,
+  "n_dedup": 0,
+  "elapsed_s": 2334.6391746997833
+}
