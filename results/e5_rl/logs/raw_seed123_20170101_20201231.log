@@ -1,0 +1,4 @@
+  [raw seed123] step 500 valid=331 t=465s
+  [raw seed123] step 1000 valid=716 t=1077s
+  [raw seed123] done: valid=1000, elapsed=1504s
+saved results/e5_rl/raw_seed123_20170101_20201231.json.gz

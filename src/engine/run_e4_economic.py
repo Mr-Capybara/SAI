@@ -111,7 +111,10 @@ def _econ(preds, fwd_te, mask_te, n_hist):
 
 def run_pair(idx):
     R = json.load(open("results/e1_v2/four_grid.json"))
-    r = R[idx]
+    return run_pair_r(R[idx])
+
+
+def run_pair_r(r):
     w = [w for w in A.WINDOWS if w[4][:4] == r["test_year"]][0]
     data, _, _ = load_windows(w[0], w[1], w[2], w[3], max_stocks=800, test_end=w[4])
     va, te = data["val"], data["test"]

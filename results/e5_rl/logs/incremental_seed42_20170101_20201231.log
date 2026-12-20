@@ -1,0 +1,4 @@
+  [incremental seed42] step 500 valid=338 t=479s
+  [incremental seed42] step 1000 valid=753 t=1111s
+  [incremental seed42] done: valid=1000, elapsed=1612s
+saved results/e5_rl/incremental_seed42_20170101_20201231.json.gz
