@@ -102,13 +102,24 @@ def eval_on(func, period):
     return out.numpy()
 
 
+MIN_COVERAGE = 0.95  # 训练期行情记录完整度下限
+
+
 def select_stocks(df, start, end, max_stocks):
-    """按训练期行情记录数取前 max_stocks 只（只用训练期信息）。"""
+    """
+    股票池（只用训练期信息）：训练期记录完整度 ≥ MIN_COVERAGE 的股票中，
+    按训练期日均成交额取前 max_stocks 只（流动性最好的股票）。
+    旧实现按记录数取前 N，满记录股票大量并列时按代码顺序截断，会只选到深市股票。
+    """
     tr = df[(df["trade_date"] >= start) & (df["trade_date"] <= end)]
-    counts = tr.groupby("ts_code")["trade_date"].count()
+    n_days = tr["trade_date"].nunique()
+    g = tr.groupby("ts_code")
+    stat = pd.DataFrame({"n": g["trade_date"].count(), "amt": g["amount"].mean()})
+    stat = stat[stat["n"] >= MIN_COVERAGE * n_days]
     if max_stocks:
-        return sorted(counts.nlargest(max_stocks).index.tolist())
-    return sorted(counts.index.tolist())
+        stat = stat.sort_values(["amt", "n"], ascending=False, kind="mergesort")
+        return sorted(stat.index[:max_stocks].tolist())
+    return sorted(stat.index.tolist())
 
 
 def load_windows(train_start, train_end, val_start, val_end,
