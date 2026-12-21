@@ -1,0 +1,22 @@
+[ag/raw_ic] 2021 seed=123 raw:-17 corr07:-17 corr05:-17 inc:-28
+[ag/raw_ic] 2020 seed=456 raw:+106 corr07:+162 corr05:+91 inc:+0
+[ag/raw_ic] 2020 seed=42 raw:+217 corr07:+217 corr05:+125 inc:+0
+[ag/raw_ic] 2021 seed=42 raw:+67 corr07:+67 corr05:+271 inc:+105
+[ag/raw_ic] 2021 seed=456 raw:+174 corr07:+160 corr05:+160 inc:+11
+[ag/raw_ic] 2022 seed=42 raw:+0 corr07:+0 corr05:+0 inc:+0
+[ag/raw_ic] 2019 seed=42 raw:-5 corr07:-5 corr05:-16 inc:+49
+[ag/raw_ic] 2022 seed=123 raw:+19 corr07:+19 corr05:+19 inc:+19
+[ag/raw_ic] 2025 seed=42 raw:-5 corr07:+0 corr05:+0 inc:+0
+[ag/raw_ic] 2024 seed=42 raw:+0 corr07:+0 corr05:+0 inc:+0
+[ag/raw_ic] 2025 seed=123 raw:+0 corr07:+0 corr05:+0 inc:+0
+[ag/raw_ic] 2022 seed=456 raw:+0 corr07:+0 corr05:+0 inc:+0
+[ag/raw_ic] 2025 seed=456 raw:+0 corr07:+0 corr05:+0 inc:+0
+[ag/raw_ic] 2019 seed=456 raw:-7 corr07:-7 corr05:-7 inc:+27
+[ag/raw_ic] 2019 seed=123 raw:-6 corr07:-10 corr05:-10 inc:+6
+[ag/raw_ic] 2024 seed=123 raw:+0 corr07:+0 corr05:+0 inc:+0
+[ag/raw_ic] 2020 seed=123 raw:+244 corr07:+267 corr05:+118 inc:+128
+[ag/raw_ic] 2023 seed=42 raw:+11 corr07:+11 corr05:+6 inc:+0
+[ag/raw_ic] 2023 seed=123 raw:-15 corr07:+0 corr05:-13 inc:-5
+[ag/raw_ic] 2024 seed=456 raw:+0 corr07:+0 corr05:+0 inc:+0
+[ag/raw_ic] 2023 seed=456 raw:+0 corr07:+0 corr05:+6 inc:+3
+done 21 pairs 855s

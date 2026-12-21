@@ -138,7 +138,7 @@ def passes(r, gate):
 
 
 def run_pair(args):
-    gen, pool, seed, w = args
+    gen, pool, seed, w, lib, pre = args
     pset = build_pset(INPUT_NAMES); setup_deap(pset)
     raw = load_pool(gen, "raw_ic", seed, w)
     inc = load_pool(gen, "incremental", seed, w)
@@ -147,6 +147,14 @@ def run_pair(args):
     n = min(len(raw), len(inc))
     cands = (raw if pool == "raw_ic" else inc)[:n]
     data, _, _ = load_windows(w[0], w[1], w[2], w[3], max_stocks=800, test_end=w[4])
+    cands_inc = cands
+    if lib != "base":
+        # 换用其他存量库：排序、准入、下游基准全部改用该库；增量分数按新库重算
+        from src.engine.run_e8_library import set_library, rescore
+        set_library(data, lib, {p: d["base"] for p, d in data.items()})
+        keep = {c["expr"] for c in sorted(cands, key=lambda x: x["fit_raw"], reverse=True)[:pre]}
+        keep |= {c["expr"] for c in sorted(cands, key=lambda x: x["fit_inc"], reverse=True)[:pre]}
+        cands_inc = rescore([c for c in cands if c["expr"] in keep], data, pset)
     tr = data["train"]
     base_rs_tr = A.rank_std(tr["base"].numpy(), tr["tradable"].numpy())
     cache, vcache, dcache = {}, {}, {}
@@ -158,9 +166,10 @@ def run_pair(args):
             dcache[k] = float(np.nanmean(bs - b))
         return dcache[k]
 
-    out = {"gen": gen, "pool": pool, "seed": seed, "test_year": w[4][:4], "n_budget": n, "res": {}}
+    out = {"gen": gen, "pool": pool, "lib": lib, "seed": seed, "test_year": w[4][:4],
+           "n_budget": n, "res": {}}
     for rk in RANKERS:
-        sent, key = select(cands, rk, data, pset, cache, base_rs_tr)
+        sent, key = select(cands_inc if rk == "inc" else cands, rk, data, pset, cache, base_rs_tr)
         recs = val_stats(sent, key, data, pset, vcache)
         out["res"][rk] = {"n_sent": len(recs),
                           "sent_max_base_corr": float(np.mean([max_base_corr(
@@ -182,12 +191,17 @@ if __name__ == "__main__":
     ap.add_argument("--gen", choices=["gp", "ag"], required=True)
     ap.add_argument("--pool", choices=["raw_ic", "incremental"], default="raw_ic")
     ap.add_argument("--workers", type=int, default=21)
+    ap.add_argument("--lib", choices=["base", "large"], default="base",
+                    help="存量库：base=7 个（主实验），large=15 个（见 run_e8_library）")
+    ap.add_argument("--pre", type=int, default=300,
+                    help="换库时按新库重算增量分数的候选数（裸分数与原增量分数各前 pre 个的并集）")
     a = ap.parse_args()
-    tasks = [(a.gen, a.pool, s, w) for w in A.WINDOWS for s in A.SEEDS]
+    tasks = [(a.gen, a.pool, s, w, a.lib, a.pre) for w in A.WINDOWS for s in A.SEEDS]
     t0 = time.time()
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
         res = [r for r in ex.map(run_pair, tasks) if r is not None]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    with open(OUT_DIR / f"{a.gen}_{a.pool}.json", "w") as f:
+    suffix = "" if a.lib == "base" else f"_{a.lib}"
+    with open(OUT_DIR / f"{a.gen}_{a.pool}{suffix}.json", "w") as f:
         json.dump(res, f, ensure_ascii=False, default=float)
     print(f"done {len(res)} pairs {time.time()-t0:.0f}s", flush=True)

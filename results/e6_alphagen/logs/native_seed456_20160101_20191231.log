@@ -122,3 +122,27 @@ torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 MiB. GPU
   steps=  63488 valid= 2168 proposals= 10398 recent_fit=0.12707702127296258 t=8514s
   steps=  65536 valid= 2223 proposals= 10910 recent_fit=0.13639168805629573 t=8909s
   steps=  67584 valid= 2280 proposals= 11388 recent_fit=0.15258548914739928 t=9204s
+  steps=  69632 valid= 2341 proposals= 11846 recent_fit=0.15843639907267268 t=9502s
+  steps=  71680 valid= 2407 proposals= 12315 recent_fit=0.15498963508808045 t=9923s
+  steps=  73728 valid= 2479 proposals= 12765 recent_fit=0.14806643117985152 t=10308s
+  steps=  75776 valid= 2536 proposals= 13139 recent_fit=0.1409450029520666 t=10624s
+  steps=  77824 valid= 2603 proposals= 13538 recent_fit=0.14107910502985488 t=10976s
+  steps=  79872 valid= 2655 proposals= 13950 recent_fit=0.1384208348396331 t=11308s
+  steps=  81920 valid= 2695 proposals= 14398 recent_fit=0.13477055291779483 t=11590s
+  steps=  83968 valid= 2742 proposals= 14848 recent_fit=0.13047264724848412 t=11860s
+  steps=  86016 valid= 2780 proposals= 15313 recent_fit=0.1306847234910538 t=12099s
+  steps=  88064 valid= 2798 proposals= 15818 recent_fit=0.12652569347675638 t=12253s
+  steps=  90112 valid= 2824 proposals= 16310 recent_fit=0.1151498809286508 t=12411s
+  steps=  92160 valid= 2863 proposals= 16772 recent_fit=0.10723789467800876 t=12596s
+  steps=  94208 valid= 2892 proposals= 17230 recent_fit=0.09208977746284128 t=12775s
+  steps=  96256 valid= 2911 proposals= 17721 recent_fit=0.09021728102680511 t=12917s
+  steps=  98304 valid= 2924 proposals= 18241 recent_fit=0.10393449774201113 t=13029s
+  steps= 100352 valid= 2939 proposals= 18760 recent_fit=0.10780704294560649 t=13139s
+  steps= 102400 valid= 2954 proposals= 19281 recent_fit=0.11596910641275812 t=13227s
+  steps= 104448 valid= 2962 proposals= 19818 recent_fit=0.14724428864986291 t=13297s
+  steps= 106496 valid= 2973 proposals= 20346 recent_fit=0.13887088180537246 t=13363s
+  steps= 108544 valid= 2984 proposals= 20880 recent_fit=0.15691044452925068 t=13433s
+  steps= 110592 valid= 2989 proposals= 21425 recent_fit=0.1967312632409789 t=13487s
+  steps= 112640 valid= 2996 proposals= 21968 recent_fit=0.15012681389758717 t=13539s
+  完成 13586s steps=114158 {'valid': 3000, 'degenerate': 273, 'invalid': 312, 'dup_expr': 16391, 'dup_signal': 2396, 'over_budget': 0}
+  已保存 results/e6_alphagen/native_seed456_20160101_20191231.json.gz
