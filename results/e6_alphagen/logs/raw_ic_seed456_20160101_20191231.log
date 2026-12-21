@@ -1,0 +1,133 @@
+
+=== E6 AlphaGen reward=raw_ic seed=456 budget=3000 train=('20160101', '20181231') val=('20190101', '20191231') device=cuda:7 ===
+  steps=   2048 valid=    7 proposals=     8 recent_fit=0.08485322036111974 t=55s
+  steps=   4096 valid=    8 proposals=    12 recent_fit=0.0796285374347703 t=69s
+  steps=   6144 valid=   16 proposals=    27 recent_fit=0.13836085721848013 t=91s
+Traceback (most recent call last):
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 123, in <module>
+    main()
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 118, in main
+    run(a.mode, a.seed, tuple(a.train), tuple(a.val), a.test_end, a.budget,
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 82, in run
+    model.learn(total_timesteps=max_steps, callback=cb)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/sb3_contrib/ppo_mask/ppo_mask.py", line 547, in learn
+    self.train()
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/sb3_contrib/ppo_mask/ppo_mask.py", line 412, in train
+    values, log_prob, entropy = self.policy.evaluate_actions(
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/sb3_contrib/common/maskable/policies.py", line 314, in evaluate_actions
+    features = self.extract_features(obs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/sb3_contrib/common/maskable/policies.py", line 151, in extract_features
+    return super().extract_features(obs, self.features_extractor)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/stable_baselines3/common/policies.py", line 131, in extract_features
+    return features_extractor(preprocessed_obs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/sdd/yinzehua/third_party/alphagen/alphagen/rl/policy.py", line 105, in forward
+    res = self._lstm(src[:,:real_len])[0]
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/rnn.py", line 879, in forward
+    result = _VF.lstm(input, hx, self._flat_weights, self.bias, self.num_layers,
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 22.00 MiB. GPU 7 has a total capacty of 23.56 GiB of which 1.75 MiB is free. Process 3553596 has 20.87 GiB memory in use. Process 3604018 has 820.00 MiB memory in use. Process 3604014 has 728.00 MiB memory in use. Process 3604021 has 748.00 MiB memory in use. Including non-PyTorch memory, this process has 410.00 MiB memory in use. Of the allocated memory 55.81 MiB is allocated by PyTorch, and 16.19 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF
+
+=== E6 AlphaGen reward=raw_ic seed=456 budget=3000 train=('20160101', '20191231') val=('20200101', '20201231') device=cpu ===
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+Traceback (most recent call last):
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 123, in <module>
+    main()
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 118, in main
+    run(a.mode, a.seed, tuple(a.train), tuple(a.val), a.test_end, a.budget,
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 63, in run
+    data, _, stocks = load_windows(*train, *val, max_stocks=max_stocks, test_end=test_end)
+  File "/home/yinzehua/project/SAI/src/engine/data_loader.py", line 158, in load_windows
+    tmp.rename(cache)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/pathlib.py", line 1234, in rename
+    self._accessor.rename(self, target)
+FileNotFoundError: [Errno 2] No such file or directory: 'data_store/cache/20160101_20201231_20211231_800.tmp' -> 'data_store/cache/20160101_20201231_20211231_800.pt'
+  train: 975天 20160104~20191231, 有效标签 96.7%
+  val: 243天 20200102~20201231, 有效标签 94.6%
+  test: 243天 20210104~20211231, 有效标签 94.4%
+  股票: 800只, 基准池: 7个
+
+=== E6 AlphaGen reward=raw_ic seed=456 budget=3000 train=('20160101', '20191231') val=('20200101', '20201231') device=cuda:0 ===
+  steps=   2048 valid=    7 proposals=     8 recent_fit=0.07435293061798003 t=13s
+  steps=   4096 valid=    8 proposals=    12 recent_fit=0.06561487819861095 t=20s
+  steps=   6144 valid=   16 proposals=    27 recent_fit=0.14445654149714837 t=35s
+  steps=   8192 valid=   21 proposals=    40 recent_fit=0.1094636623469887 t=46s
+  steps=  10240 valid=   33 proposals=    58 recent_fit=0.09512090797608692 t=67s
+  steps=  12288 valid=   61 proposals=   103 recent_fit=0.08881718589311152 t=112s
+  steps=  14336 valid=  106 proposals=   170 recent_fit=0.09000699941216349 t=182s
+  steps=  16384 valid=  153 proposals=   243 recent_fit=0.10064180231942817 t=260s
+  steps=  18432 valid=  213 proposals=   345 recent_fit=0.10485417840126883 t=330s
+  steps=  20480 valid=  317 proposals=   502 recent_fit=0.10595048876130027 t=440s
+  steps=  22528 valid=  462 proposals=   754 recent_fit=0.10567814187320845 t=588s
+  steps=  24576 valid=  607 proposals=  1028 recent_fit=0.11583252331887832 t=729s
+  steps=  26624 valid=  776 proposals=  1374 recent_fit=0.12709051657857248 t=893s
+  steps=  28672 valid=  969 proposals=  1764 recent_fit=0.13438031174410048 t=1074s
+  steps=  30720 valid= 1124 proposals=  2194 recent_fit=0.1418522716156189 t=1222s
+  steps=  32768 valid= 1268 proposals=  2627 recent_fit=0.15246216244681104 t=1364s
+  steps=  34816 valid= 1428 proposals=  3050 recent_fit=0.16297249704267341 t=1511s
+  steps=  36864 valid= 1567 proposals=  3451 recent_fit=0.16389295146721622 t=1646s
+  steps=  38912 valid= 1720 proposals=  3863 recent_fit=0.17230390407363927 t=1804s
+  steps=  40960 valid= 1872 proposals=  4249 recent_fit=0.17497135361281824 t=1946s
+  steps=  43008 valid= 2036 proposals=  4645 recent_fit=0.18123655623858828 t=2110s
+  steps=  45056 valid= 2188 proposals=  5040 recent_fit=0.18888818364137536 t=2254s
+  steps=  47104 valid= 2333 proposals=  5393 recent_fit=0.19056500963971673 t=2401s
+  steps=  49152 valid= 2482 proposals=  5794 recent_fit=0.19987007319249167 t=2544s
+  steps=  51200 valid= 2619 proposals=  6167 recent_fit=0.2049565634248111 t=2720s
+  steps=  53248 valid= 2760 proposals=  6556 recent_fit=0.207824441534768 t=3005s
+  steps=  55296 valid= 2888 proposals=  6960 recent_fit=0.20128482652707713 t=3150s
+  完成 3261s steps=57125 {'valid': 3000, 'degenerate': 149, 'invalid': 182, 'dup_expr': 3094, 'dup_signal': 859, 'over_budget': 0}
+  已保存 results/e6_alphagen/raw_ic_seed456_20160101_20201231.json.gz
+
+=== E6 AlphaGen reward=raw_ic seed=456 budget=3000 train=('20160101', '20181231') val=('20190101', '20191231') device=cuda:0 ===
+  steps=   2048 valid=    7 proposals=     8 recent_fit=0.08485322036111974 t=35s
+  steps=   4096 valid=    8 proposals=    12 recent_fit=0.0796285374347703 t=59s
+  steps=   6144 valid=   16 proposals=    27 recent_fit=0.13836085721848013 t=89s
+  steps=   8192 valid=   23 proposals=    38 recent_fit=0.11676646634334775 t=112s
+  steps=  10240 valid=   38 proposals=    61 recent_fit=0.12154994373408347 t=142s
+  steps=  12288 valid=   58 proposals=    96 recent_fit=0.11341377003159078 t=195s
+  steps=  14336 valid=   90 proposals=   145 recent_fit=0.1103414977390782 t=241s
+  steps=  16384 valid=  135 proposals=   214 recent_fit=0.12027837446038236 t=300s
+  steps=  18432 valid=  209 proposals=   348 recent_fit=0.12816790402520162 t=395s
+  steps=  20480 valid=  319 proposals=   532 recent_fit=0.12581365825781943 t=515s
+  steps=  22528 valid=  468 proposals=   782 recent_fit=0.12254874748956063 t=673s
+  steps=  24576 valid=  647 proposals=  1113 recent_fit=0.13197272440518854 t=848s
+  steps=  26624 valid=  855 proposals=  1495 recent_fit=0.14205180397296746 t=1046s
+  steps=  28672 valid= 1039 proposals=  1900 recent_fit=0.14545747374311271 t=1244s
+  steps=  30720 valid= 1220 proposals=  2328 recent_fit=0.14980925012760596 t=1450s
+  steps=  32768 valid= 1375 proposals=  2778 recent_fit=0.15728837107966062 t=1583s
+  steps=  34816 valid= 1519 proposals=  3223 recent_fit=0.15834241265976323 t=1708s
+  steps=  36864 valid= 1670 proposals=  3605 recent_fit=0.1649519364650542 t=1835s
+  steps=  38912 valid= 1815 proposals=  4008 recent_fit=0.17995153592410867 t=1967s
+  steps=  40960 valid= 1963 proposals=  4360 recent_fit=0.18912309003150107 t=2090s
+  steps=  43008 valid= 2090 proposals=  4666 recent_fit=0.19617416617044417 t=2207s
+  steps=  45056 valid= 2208 proposals=  4999 recent_fit=0.20430102018904972 t=2335s
+  steps=  47104 valid= 2324 proposals=  5354 recent_fit=0.2076553122810284 t=2493s
+  steps=  49152 valid= 2419 proposals=  5705 recent_fit=0.20714663383736234 t=2603s
+  steps=  51200 valid= 2501 proposals=  6092 recent_fit=0.20392759486500894 t=2697s
+  steps=  53248 valid= 2575 proposals=  6487 recent_fit=0.20615577421069897 t=2780s
+  steps=  55296 valid= 2656 proposals=  6882 recent_fit=0.20634865154989535 t=2861s
+  steps=  57344 valid= 2726 proposals=  7300 recent_fit=0.19845825517089827 t=2935s
+  steps=  59392 valid= 2806 proposals=  7711 recent_fit=0.18821836663738273 t=3014s
+  steps=  61440 valid= 2886 proposals=  8152 recent_fit=0.18542747908470952 t=3087s
+  steps=  63488 valid= 2943 proposals=  8582 recent_fit=0.17740918428979863 t=3140s
+  完成 3193s steps=64905 {'valid': 3000, 'degenerate': 155, 'invalid': 179, 'dup_expr': 4296, 'dup_signal': 1247, 'over_budget': 0}
+  已保存 results/e6_alphagen/raw_ic_seed456_20160101_20191231.json.gz

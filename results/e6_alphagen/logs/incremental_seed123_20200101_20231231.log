@@ -1,0 +1,39 @@
+
+=== E6 AlphaGen reward=incremental seed=123 budget=3000 train=('20200101', '20221231') val=('20230101', '20231231') device=cpu ===
+  steps=   2048 valid=    5 proposals=     7 recent_fit=0.019242800222336844 t=12s
+  steps=   4096 valid=   13 proposals=    17 recent_fit=0.08826311554495539 t=28s
+  steps=   6144 valid=   17 proposals=    27 recent_fit=0.07472414872783564 t=42s
+  steps=   8192 valid=   28 proposals=    47 recent_fit=0.11619355289846281 t=64s
+  steps=  10240 valid=   42 proposals=    68 recent_fit=0.12689328512974404 t=87s
+  steps=  12288 valid=   53 proposals=    90 recent_fit=0.10759221679921264 t=107s
+  steps=  14336 valid=   67 proposals=   122 recent_fit=0.10893958631478669 t=132s
+  steps=  16384 valid=   93 proposals=   175 recent_fit=0.09361822803224734 t=167s
+  steps=  18432 valid=  134 proposals=   248 recent_fit=0.0917907220616015 t=215s
+  steps=  20480 valid=  190 proposals=   347 recent_fit=0.08517272274364808 t=276s
+  steps=  22528 valid=  273 proposals=   482 recent_fit=0.09090668187102142 t=361s
+  steps=  24576 valid=  372 proposals=   656 recent_fit=0.0889681826944584 t=465s
+  steps=  26624 valid=  481 proposals=   859 recent_fit=0.0883991976176047 t=576s
+  steps=  28672 valid=  610 proposals=  1104 recent_fit=0.09009010801401261 t=702s
+  steps=  30720 valid=  739 proposals=  1380 recent_fit=0.09216523075504852 t=827s
+  steps=  32768 valid=  880 proposals=  1703 recent_fit=0.0957488255865161 t=966s
+  steps=  34816 valid= 1024 proposals=  2064 recent_fit=0.10165157551642527 t=1105s
+  steps=  36864 valid= 1144 proposals=  2418 recent_fit=0.10546163604208114 t=1220s
+  steps=  38912 valid= 1267 proposals=  2757 recent_fit=0.11436141671915864 t=1345s
+  steps=  40960 valid= 1384 proposals=  3098 recent_fit=0.12272020192006526 t=1461s
+  steps=  43008 valid= 1510 proposals=  3472 recent_fit=0.13224613930445323 t=1590s
+  steps=  45056 valid= 1648 proposals=  3803 recent_fit=0.13531954465187745 t=1723s
+  steps=  47104 valid= 1764 proposals=  4110 recent_fit=0.13608729917193776 t=1832s
+  steps=  49152 valid= 1870 proposals=  4453 recent_fit=0.14120234919283212 t=1935s
+  steps=  51200 valid= 1986 proposals=  4846 recent_fit=0.14409681350484943 t=2045s
+  steps=  53248 valid= 2086 proposals=  5237 recent_fit=0.15089378888535981 t=2146s
+  steps=  55296 valid= 2199 proposals=  5592 recent_fit=0.15463897682496536 t=2252s
+  steps=  57344 valid= 2305 proposals=  5936 recent_fit=0.15248345972718005 t=2352s
+  steps=  59392 valid= 2412 proposals=  6291 recent_fit=0.14929380688559704 t=2455s
+  steps=  61440 valid= 2500 proposals=  6673 recent_fit=0.14829306881240772 t=2540s
+  steps=  63488 valid= 2585 proposals=  7082 recent_fit=0.14862939203888656 t=2623s
+  steps=  65536 valid= 2675 proposals=  7475 recent_fit=0.14441719774210557 t=2710s
+  steps=  67584 valid= 2776 proposals=  7832 recent_fit=0.14111157034711624 t=2810s
+  steps=  69632 valid= 2873 proposals=  8197 recent_fit=0.15005635994700067 t=2902s
+  steps=  71680 valid= 2973 proposals=  8545 recent_fit=0.15132025470752647 t=2995s
+  完成 3026s steps=72417 {'valid': 3000, 'degenerate': 503, 'invalid': 270, 'dup_expr': 3415, 'dup_signal': 1483, 'over_budget': 0}
+  已保存 results/e6_alphagen/incremental_seed123_20200101_20231231.json.gz

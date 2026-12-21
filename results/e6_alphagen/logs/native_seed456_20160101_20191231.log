@@ -1,0 +1,124 @@
+
+=== E6 AlphaGen reward=native seed=456 budget=3000 train=('20160101', '20181231') val=('20190101', '20191231') device=cuda:5 ===
+  steps=   2048 valid=    7 proposals=     8 recent_fit=0.08485322036111974 t=50s
+  steps=   4096 valid=    8 proposals=    12 recent_fit=0.0796285374347703 t=65s
+  steps=   6144 valid=   20 proposals=    31 recent_fit=0.10413533269502648 t=100s
+Traceback (most recent call last):
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 123, in <module>
+    main()
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 118, in main
+    run(a.mode, a.seed, tuple(a.train), tuple(a.val), a.test_end, a.budget,
+  File "/home/yinzehua/project/SAI/src/engine/run_e6_alphagen.py", line 82, in run
+    model.learn(total_timesteps=max_steps, callback=cb)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/sb3_contrib/ppo_mask/ppo_mask.py", line 547, in learn
+    self.train()
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/sb3_contrib/ppo_mask/ppo_mask.py", line 412, in train
+    values, log_prob, entropy = self.policy.evaluate_actions(
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/sb3_contrib/common/maskable/policies.py", line 314, in evaluate_actions
+    features = self.extract_features(obs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/sb3_contrib/common/maskable/policies.py", line 151, in extract_features
+    return super().extract_features(obs, self.features_extractor)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/stable_baselines3/common/policies.py", line 131, in extract_features
+    return features_extractor(preprocessed_obs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/sdd/yinzehua/third_party/alphagen/alphagen/rl/policy.py", line 105, in forward
+    res = self._lstm(src[:,:real_len])[0]
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1518, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1527, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/sdd/yinzehua/envs/sai/lib/python3.10/site-packages/torch/nn/modules/rnn.py", line 879, in forward
+    result = _VF.lstm(input, hx, self._flat_weights, self.bias, self.num_layers,
+torch.cuda.OutOfMemoryError: CUDA out of memory. Tried to allocate 2.00 MiB. GPU 5 has a total capacty of 23.56 GiB of which 1.75 MiB is free. Process 3553595 has 20.87 GiB memory in use. Process 3604028 has 598.00 MiB memory in use. Including non-PyTorch memory, this process has 556.00 MiB memory in use. Process 3604036 has 776.00 MiB memory in use. Process 3604040 has 776.00 MiB memory in use. Of the allocated memory 113.35 MiB is allocated by PyTorch, and 104.65 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting max_split_size_mb to avoid fragmentation.  See documentation for Memory Management and PYTORCH_CUDA_ALLOC_CONF
+
+=== E6 AlphaGen reward=native seed=456 budget=3000 train=('20160101', '20191231') val=('20200101', '20201231') device=cpu ===
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+/home/yinzehua/project/SAI/src/engine/data_loader.py:82: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  trad = pivot("tradable").fillna(False).astype(bool).values[keep]
+  train: 975天 20160104~20191231, 有效标签 96.7%
+  val: 243天 20200102~20201231, 有效标签 94.6%
+  test: 243天 20210104~20211231, 有效标签 94.4%
+  股票: 800只, 基准池: 7个
+  steps=   2048 valid=   13 proposals=    16 recent_fit=0.16462108389384839 t=28s
+  steps=   4096 valid=   15 proposals=    19 recent_fit=0.13490340078008708 t=44s
+  steps=   6144 valid=   20 proposals=    26 recent_fit=0.1404637641384555 t=66s
+  steps=   8192 valid=   38 proposals=    52 recent_fit=0.1317650268668078 t=109s
+  steps=  10240 valid=   61 proposals=    93 recent_fit=0.11824382192724929 t=165s
+  steps=  12288 valid=  102 proposals=   153 recent_fit=0.1143166617649152 t=239s
+  steps=  14336 valid=  144 proposals=   225 recent_fit=0.10444854673134212 t=334s
+  steps=  16384 valid=  228 proposals=   339 recent_fit=0.09002425267794548 t=489s
+  steps=  18432 valid=  335 proposals=   506 recent_fit=0.09099024239229843 t=691s
+  steps=  20480 valid=  507 proposals=   758 recent_fit=0.09593958126743364 t=1001s
+  steps=  22528 valid=  711 proposals=  1124 recent_fit=0.1037870757087575 t=1379s
+  steps=  24576 valid=  914 proposals=  1534 recent_fit=0.11112807094615128 t=1746s
+  steps=  26624 valid= 1076 proposals=  1989 recent_fit=0.11279077935869039 t=2073s
+  steps=  28672 valid= 1242 proposals=  2420 recent_fit=0.12017975805706618 t=2399s
+  steps=  30720 valid= 1365 proposals=  2806 recent_fit=0.12370799263739553 t=2646s
+  steps=  32768 valid= 1498 proposals=  3158 recent_fit=0.12182246825927964 t=2900s
+  steps=  34816 valid= 1625 proposals=  3524 recent_fit=0.11106431397984788 t=3144s
+  steps=  36864 valid= 1755 proposals=  3899 recent_fit=0.10802181946839538 t=3408s
+  steps=  38912 valid= 1870 proposals=  4305 recent_fit=0.10085308260465242 t=3656s
+  steps=  40960 valid= 1985 proposals=  4716 recent_fit=0.09797119803480392 t=3892s
+  steps=  43008 valid= 2086 proposals=  5143 recent_fit=0.09831046320938051 t=4126s
+  steps=  45056 valid= 2161 proposals=  5462 recent_fit=0.10054913976972248 t=4304s
+  steps=  47104 valid= 2238 proposals=  5874 recent_fit=0.09952970599196548 t=4498s
+  steps=  49152 valid= 2308 proposals=  6304 recent_fit=0.09828556675960834 t=4676s
+  steps=  51200 valid= 2384 proposals=  6784 recent_fit=0.10489099155021635 t=4851s
+  steps=  53248 valid= 2452 proposals=  7228 recent_fit=0.10299996216083289 t=5038s
+  steps=  55296 valid= 2534 proposals=  7681 recent_fit=0.11331032525594255 t=5235s
+  steps=  57344 valid= 2605 proposals=  8168 recent_fit=0.11343457318173195 t=5412s
+  steps=  59392 valid= 2676 proposals=  8655 recent_fit=0.11694686029698043 t=5582s
+  steps=  61440 valid= 2735 proposals=  9084 recent_fit=0.11348274464939964 t=5738s
+  steps=  63488 valid= 2793 proposals=  9481 recent_fit=0.10771687547436319 t=5899s
+  steps=  65536 valid= 2835 proposals=  9854 recent_fit=0.10598606647156805 t=6025s
+  steps=  67584 valid= 2881 proposals= 10301 recent_fit=0.11095111189308453 t=6177s
+  steps=  69632 valid= 2928 proposals= 10746 recent_fit=0.10726822968409871 t=6318s
+  steps=  71680 valid= 2960 proposals= 11235 recent_fit=0.11858487592659862 t=6438s
+  steps=  73728 valid= 2985 proposals= 11744 recent_fit=0.12090632911006322 t=6547s
+  完成 6624s steps=75343 {'valid': 3000, 'degenerate': 157, 'invalid': 435, 'dup_expr': 7159, 'dup_signal': 1430, 'over_budget': 0}
+  已保存 results/e6_alphagen/native_seed456_20160101_20201231.json.gz
+
+=== E6 AlphaGen reward=native seed=456 budget=3000 train=('20160101', '20181231') val=('20190101', '20191231') device=cuda:1 ===
+  steps=   2048 valid=    7 proposals=     8 recent_fit=0.08485322036111974 t=30s
+  steps=   4096 valid=    8 proposals=    12 recent_fit=0.0796285374347703 t=51s
+  steps=   6144 valid=   20 proposals=    31 recent_fit=0.10413533269502648 t=104s
+  steps=   8192 valid=   24 proposals=    43 recent_fit=0.11020418077641354 t=136s
+  steps=  10240 valid=   40 proposals=    70 recent_fit=0.10768584398058734 t=188s
+  steps=  12288 valid=   71 proposals=   119 recent_fit=0.07691854071355901 t=271s
+  steps=  14336 valid=  123 proposals=   202 recent_fit=0.07980657692530775 t=404s
+  steps=  16384 valid=  178 proposals=   299 recent_fit=0.0798772283259792 t=570s
+  steps=  18432 valid=  274 proposals=   459 recent_fit=0.09353354165565451 t=828s
+  steps=  20480 valid=  403 proposals=   662 recent_fit=0.09762161654495215 t=1168s
+  steps=  22528 valid=  544 proposals=   923 recent_fit=0.10016752213941153 t=1572s
+  steps=  24576 valid=  709 proposals=  1237 recent_fit=0.10745818102097861 t=2010s
+  steps=  26624 valid=  864 proposals=  1586 recent_fit=0.10840725126166674 t=2542s
+  steps=  28672 valid= 1017 proposals=  1949 recent_fit=0.10987011341904675 t=2987s
+  steps=  30720 valid= 1168 proposals=  2373 recent_fit=0.11717551586221803 t=3547s
+  steps=  32768 valid= 1284 proposals=  2811 recent_fit=0.11844688840082603 t=3982s
+  steps=  34816 valid= 1385 proposals=  3278 recent_fit=0.1193326696752818 t=4468s
+  steps=  36864 valid= 1473 proposals=  3764 recent_fit=0.11859594959942102 t=4850s
+  steps=  38912 valid= 1551 proposals=  4272 recent_fit=0.11702919912535013 t=5167s
+  steps=  40960 valid= 1615 proposals=  4777 recent_fit=0.12087155119674751 t=5418s
+  steps=  43008 valid= 1683 proposals=  5305 recent_fit=0.12222208567687155 t=5725s
+  steps=  45056 valid= 1739 proposals=  5831 recent_fit=0.11898836195147572 t=6075s
+  steps=  47104 valid= 1811 proposals=  6356 recent_fit=0.11647869418886377 t=6512s
+  steps=  49152 valid= 1863 proposals=  6859 recent_fit=0.11901581933833966 t=6795s
+  steps=  51200 valid= 1908 proposals=  7332 recent_fit=0.1166471146987008 t=7020s
+  steps=  53248 valid= 1939 proposals=  7848 recent_fit=0.10956685216311447 t=7208s
+  steps=  55296 valid= 1988 proposals=  8373 recent_fit=0.12106603234668488 t=7411s
+  steps=  57344 valid= 2031 proposals=  8858 recent_fit=0.11745007382576908 t=7603s
+  steps=  59392 valid= 2069 proposals=  9371 recent_fit=0.11557658121216022 t=7928s
+  steps=  61440 valid= 2116 proposals=  9883 recent_fit=0.11902602529919903 t=8215s
+  steps=  63488 valid= 2168 proposals= 10398 recent_fit=0.12707702127296258 t=8514s
+  steps=  65536 valid= 2223 proposals= 10910 recent_fit=0.13639168805629573 t=8909s
+  steps=  67584 valid= 2280 proposals= 11388 recent_fit=0.15258548914739928 t=9204s

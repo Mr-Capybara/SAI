@@ -1,0 +1,50 @@
+
+=== E6 AlphaGen reward=native seed=123 budget=3000 train=('20200101', '20221231') val=('20230101', '20231231') device=cpu ===
+  steps=   2048 valid=    6 proposals=     7 recent_fit=0.0735266943076197 t=13s
+  steps=   4096 valid=   14 proposals=    18 recent_fit=0.13799519817143877 t=32s
+  steps=   6144 valid=   18 proposals=    29 recent_fit=0.1391724126979098 t=48s
+  steps=   8192 valid=   29 proposals=    43 recent_fit=0.13206262338428712 t=71s
+  steps=  10240 valid=   42 proposals=    63 recent_fit=0.12800184305122403 t=96s
+  steps=  12288 valid=   60 proposals=    92 recent_fit=0.10995363545995006 t=131s
+  steps=  14336 valid=   76 proposals=   122 recent_fit=0.10063538057318328 t=165s
+  steps=  16384 valid=   99 proposals=   159 recent_fit=0.09266329748610552 t=207s
+  steps=  18432 valid=  134 proposals=   222 recent_fit=0.08937871777159143 t=269s
+  steps=  20480 valid=  177 proposals=   295 recent_fit=0.09789372610356491 t=344s
+  steps=  22528 valid=  234 proposals=   383 recent_fit=0.09675531060265737 t=436s
+  steps=  24576 valid=  303 proposals=   500 recent_fit=0.09734801266088457 t=552s
+  steps=  26624 valid=  398 proposals=   660 recent_fit=0.1021126617771123 t=699s
+  steps=  28672 valid=  509 proposals=   842 recent_fit=0.10254651196845091 t=866s
+  steps=  30720 valid=  657 proposals=  1085 recent_fit=0.10576378820771916 t=1081s
+  steps=  32768 valid=  804 proposals=  1351 recent_fit=0.10459155242224785 t=1308s
+  steps=  34816 valid=  962 proposals=  1671 recent_fit=0.10310092392714988 t=1550s
+  steps=  36864 valid= 1109 proposals=  2008 recent_fit=0.10371612876714491 t=1790s
+  steps=  38912 valid= 1253 proposals=  2385 recent_fit=0.10801404857328932 t=2041s
+  steps=  40960 valid= 1376 proposals=  2778 recent_fit=0.10586058179866838 t=2267s
+  steps=  43008 valid= 1475 proposals=  3149 recent_fit=0.10877316111105212 t=2464s
+  steps=  45056 valid= 1583 proposals=  3524 recent_fit=0.11568081094766032 t=2679s
+  steps=  47104 valid= 1678 proposals=  3925 recent_fit=0.11882157066559457 t=2879s
+  steps=  49152 valid= 1771 proposals=  4335 recent_fit=0.11810211455095797 t=3081s
+  steps=  51200 valid= 1858 proposals=  4767 recent_fit=0.12169805000028866 t=3261s
+  steps=  53248 valid= 1936 proposals=  5222 recent_fit=0.12008383923503242 t=3428s
+  steps=  55296 valid= 2012 proposals=  5675 recent_fit=0.112815609914191 t=3592s
+  steps=  57344 valid= 2075 proposals=  6128 recent_fit=0.11398063941592936 t=3728s
+  steps=  59392 valid= 2145 proposals=  6579 recent_fit=0.1161412892147032 t=3910s
+  steps=  61440 valid= 2208 proposals=  7064 recent_fit=0.10861786564992798 t=4075s
+  steps=  63488 valid= 2264 proposals=  7507 recent_fit=0.10959886903124094 t=4241s
+  steps=  65536 valid= 2314 proposals=  7981 recent_fit=0.11290022146658871 t=4405s
+  steps=  67584 valid= 2367 proposals=  8441 recent_fit=0.10833855422990307 t=4554s
+  steps=  69632 valid= 2416 proposals=  8881 recent_fit=0.10647444059993129 t=4714s
+  steps=  71680 valid= 2470 proposals=  9340 recent_fit=0.10204939400952928 t=4872s
+  steps=  73728 valid= 2520 proposals=  9815 recent_fit=0.10358498800092614 t=5007s
+  steps=  75776 valid= 2577 proposals= 10275 recent_fit=0.10138902768479481 t=5172s
+  steps=  77824 valid= 2623 proposals= 10748 recent_fit=0.10298737034865453 t=5308s
+  steps=  79872 valid= 2664 proposals= 11233 recent_fit=0.10755241856548309 t=5454s
+  steps=  81920 valid= 2725 proposals= 11663 recent_fit=0.10495288974979426 t=5596s
+  steps=  83968 valid= 2775 proposals= 12136 recent_fit=0.1009680679050119 t=5726s
+  steps=  86016 valid= 2820 proposals= 12583 recent_fit=0.1001491872629666 t=5867s
+  steps=  88064 valid= 2858 proposals= 13052 recent_fit=0.10673721544726139 t=5990s
+  steps=  90112 valid= 2894 proposals= 13511 recent_fit=0.1097462363226175 t=6101s
+  steps=  92160 valid= 2928 proposals= 14007 recent_fit=0.10932029590096316 t=6207s
+  steps=  94208 valid= 2966 proposals= 14491 recent_fit=0.105969161102569 t=6337s
+  完成 6441s steps=95908 {'valid': 3000, 'degenerate': 243, 'invalid': 233, 'dup_expr': 9668, 'dup_signal': 1741, 'over_budget': 0}
+  已保存 results/e6_alphagen/native_seed123_20200101_20231231.json.gz
