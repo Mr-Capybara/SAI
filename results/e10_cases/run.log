@@ -1,0 +1,27 @@
+2022 seed=456 done
+2020 seed=123 done
+2020 seed=42 done
+2021 seed=456 done
+2019 seed=456 done
+2020 seed=456 done
+2019 seed=42 done
+2023 seed=456 done
+2025 seed=42 done
+2022 seed=42 done
+2024 seed=42 done
+2021 seed=42 done
+2022 seed=123 done
+2021 seed=123 done
+2019 seed=123 done
+2023 seed=42 done
+2025 seed=123 done
+2024 seed=123 done
+2023 seed=123 done
+2024 seed=456 done
+2025 seed=456 done
+Traceback (most recent call last):
+  File "/home/yinzehua/project/SAI/src/engine/run_e10_cases.py", line 110, in <module>
+    rm = np.array([abs(x["raw_mean"]) for x in rows]); im = np.array([abs(x["inc_mean"]) for x in rows])
+  File "/home/yinzehua/project/SAI/src/engine/run_e10_cases.py", line 110, in <listcomp>
+    rm = np.array([abs(x["raw_mean"]) for x in rows]); im = np.array([abs(x["inc_mean"]) for x in rows])
+TypeError: bad operand type for abs(): 'NoneType'

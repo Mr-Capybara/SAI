@@ -1,0 +1,22 @@
+[ag] 2024 seed=42 small(K=3): raw +0/0 inc +0/0 base(K=7): raw +0/0 inc +0/0 large(K=15): raw +0/0 inc +0/0
+[ag] 2025 seed=42 small(K=3): raw +0/0 inc +0/0 base(K=7): raw +0/0 inc +0/0 large(K=15): raw -5/1 inc +0/0
+[ag] 2021 seed=42 small(K=3): raw +282/7 inc +310/6 base(K=7): raw +132/5 inc +250/6 large(K=15): raw +67/5 inc +105/8
+[ag] 2020 seed=42 small(K=3): raw +772/7 inc +338/1 base(K=7): raw +479/6 inc +120/2 large(K=15): raw +217/5 inc +0/0
+[ag] 2021 seed=123 small(K=3): raw +163/5 inc +231/3 base(K=7): raw +71/4 inc +62/1 large(K=15): raw -17/3 inc -28/2
+[ag] 2020 seed=456 small(K=3): raw +582/7 inc +497/2 base(K=7): raw +298/7 inc +152/5 large(K=15): raw +106/6 inc +0/0
+[ag] 2021 seed=456 small(K=3): raw +390/4 inc +193/7 base(K=7): raw +338/2 inc +117/3 large(K=15): raw +174/2 inc +11/7
+[ag] 2020 seed=123 small(K=3): raw +756/7 inc +510/4 base(K=7): raw +500/6 inc +95/2 large(K=15): raw +244/6 inc +128/2
+[ag] 2025 seed=123 small(K=3): raw +0/0 inc +0/0 base(K=7): raw +0/0 inc +0/0 large(K=15): raw +0/0 inc +0/0
+[ag] 2019 seed=42 small(K=3): raw +18/1 inc +2/1 base(K=7): raw +11/1 inc +81/3 large(K=15): raw -5/1 inc +49/2
+[ag] 2022 seed=42 small(K=3): raw +0/0 inc +67/1 base(K=7): raw +0/0 inc +179/1 large(K=15): raw +0/0 inc +0/0
+[ag] 2019 seed=123 small(K=3): raw +8/1 inc +0/0 base(K=7): raw +2/1 inc +27/2 large(K=15): raw -6/1 inc +6/3
+[ag] 2022 seed=123 small(K=3): raw +0/0 inc +67/1 base(K=7): raw +0/0 inc +216/2 large(K=15): raw +19/1 inc +19/1
+[ag] 2019 seed=456 small(K=3): raw +39/3 inc +0/0 base(K=7): raw +43/4 inc +57/2 large(K=15): raw -7/3 inc +27/3
+[ag] 2025 seed=456 small(K=3): raw +0/0 inc +0/0 base(K=7): raw +0/0 inc +0/0 large(K=15): raw +0/0 inc +0/0
+[ag] 2024 seed=123 small(K=3): raw +0/0 inc +0/0 base(K=7): raw +0/0 inc +0/0 large(K=15): raw +0/0 inc +0/0
+[ag] 2022 seed=456 small(K=3): raw +0/0 inc +67/1 base(K=7): raw +0/0 inc +205/2 large(K=15): raw +0/0 inc +0/0
+[ag] 2024 seed=456 small(K=3): raw +0/0 inc +0/0 base(K=7): raw +0/0 inc +0/0 large(K=15): raw +0/0 inc +0/0
+[ag] 2023 seed=123 small(K=3): raw -53/3 inc +0/3 base(K=7): raw -15/3 inc +56/5 large(K=15): raw -15/2 inc -5/3
+[ag] 2023 seed=42 small(K=3): raw -22/2 inc -10/6 base(K=7): raw +5/1 inc +121/6 large(K=15): raw +11/1 inc +0/0
+[ag] 2023 seed=456 small(K=3): raw -21/2 inc +44/4 base(K=7): raw +10/3 inc +120/4 large(K=15): raw +0/0 inc +3/1
+done 21 pairs 672s

@@ -1,0 +1,22 @@
+[gp] 2024 seed=123 1_raw:+0 2_raw:+0 3_inc:+0 4_inc:+0
+[gp] 2025 seed=456 1_raw:+0 2_raw:+0 3_inc:+0 4_inc:+0
+[gp] 2025 seed=123 1_raw:+0 2_raw:+0 3_inc:+0 4_inc:+0
+[gp] 2024 seed=456 1_raw:+0 2_raw:+0 3_inc:+0 4_inc:+0
+[gp] 2024 seed=42 1_raw:+0 2_raw:+0 3_inc:+0 4_inc:+0
+[gp] 2025 seed=42 1_raw:+0 2_raw:+0 3_inc:+0 4_inc:+0
+[gp] 2020 seed=42 1_raw:+0 2_raw:+26 3_inc:+0 4_inc:+0
+[gp] 2022 seed=456 1_raw:+0 2_raw:+65 3_inc:+0 4_inc:+65
+[gp] 2021 seed=42 1_raw:+0 2_raw:+10 3_inc:+0 4_inc:+96
+[gp] 2022 seed=123 1_raw:+0 2_raw:+56 3_inc:+0 4_inc:+88
+[gp] 2021 seed=123 1_raw:+0 2_raw:+26 3_inc:+59 4_inc:+56
+[gp] 2022 seed=42 1_raw:+12 2_raw:+50 3_inc:+53 4_inc:+10
+[gp] 2021 seed=456 1_raw:+0 2_raw:+8 3_inc:-9 4_inc:-5
+[gp] 2020 seed=123 1_raw:+133 2_raw:+80 3_inc:+74 4_inc:+76
+[gp] 2019 seed=456 1_raw:+0 2_raw:+25 3_inc:+8 4_inc:+66
+[gp] 2020 seed=456 1_raw:+133 2_raw:+129 3_inc:+34 4_inc:+80
+[gp] 2023 seed=42 1_raw:-8 2_raw:+13 3_inc:+0 4_inc:+73
+[gp] 2023 seed=456 1_raw:-8 2_raw:+38 3_inc:-25 4_inc:+33
+[gp] 2023 seed=123 1_raw:-59 2_raw:+35 3_inc:-3 4_inc:+36
+[gp] 2019 seed=42 1_raw:+32 2_raw:+77 3_inc:+68 4_inc:+59
+[gp] 2019 seed=123 1_raw:-3 2_raw:+72 3_inc:+109 4_inc:+107
+done 21 pairs 251s

@@ -1,0 +1,21 @@
+[ag] 2022 seed=42 raw-pool top10 +0.0277 inc-pool top10 +0.0332
+[ag] 2022 seed=123 raw-pool top10 +0.0312 inc-pool top10 +0.0287
+[ag] 2020 seed=42 raw-pool top10 +0.0133 inc-pool top10 +0.0175
+[ag] 2021 seed=42 raw-pool top10 +0.0204 inc-pool top10 +0.0148
+[ag] 2019 seed=42 raw-pool top10 +0.0198 inc-pool top10 +0.0181
+[ag] 2022 seed=456 raw-pool top10 +0.0312 inc-pool top10 +0.0277
+[ag] 2023 seed=123 raw-pool top10 +0.0113 inc-pool top10 +0.0029
+[ag] 2021 seed=123 raw-pool top10 +0.0190 inc-pool top10 +0.0175
+[ag] 2023 seed=42 raw-pool top10 +0.0084 inc-pool top10 +0.0032
+[ag] 2019 seed=456 raw-pool top10 +0.0207 inc-pool top10 +0.0190
+[ag] 2019 seed=123 raw-pool top10 +0.0143 inc-pool top10 +0.0154
+[ag] 2023 seed=456 raw-pool top10 +0.0217 inc-pool top10 +0.0075
+[ag] 2024 seed=42 raw-pool top10 +0.0094 inc-pool top10 +0.0090
+[ag] 2021 seed=456 raw-pool top10 +0.0158 inc-pool top10 +0.0152
+[ag] 2020 seed=123 raw-pool top10 +0.0152 inc-pool top10 +0.0150
+[ag] 2024 seed=456 raw-pool top10 +0.0047 inc-pool top10 +0.0069
+[ag] 2024 seed=123 raw-pool top10 +0.0063 inc-pool top10 +0.0085
+[ag] 2025 seed=123 raw-pool top10 +0.0013 inc-pool top10 +0.0032
+[ag] 2025 seed=42 raw-pool top10 +0.0022 inc-pool top10 +0.0019
+[ag] 2025 seed=456 raw-pool top10 +0.0017 inc-pool top10 +0.0036
+done 20 pairs 2730s
