@@ -157,3 +157,19 @@ def load_windows(train_start, train_end, val_start, val_end,
     torch.save({"data": data, "stocks": stocks}, tmp)
     tmp.rename(cache)
     return data, INPUT_NAMES, stocks
+
+
+def eval_expr(expr: str, period, pset):
+    """
+    按表达式文本在某期间上求值，与生成算法无关。
+    'ag:' 前缀为 AlphaGen 表达式，其余为 DEAP(GP) 表达式。失败返回 None。
+    """
+    try:
+        if expr.startswith("ag:"):
+            from src.engine.alphagen_adapter import eval_ag_expr
+            return eval_ag_expr(expr[3:], period)
+        from deap import gp as deap_gp
+        func = deap_gp.compile(deap_gp.PrimitiveTree.from_string(expr, pset), pset)
+        return eval_on(func, period)
+    except Exception:
+        return None

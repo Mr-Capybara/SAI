@@ -25,7 +25,7 @@ import numpy as np
 from deap import gp as deap_gp
 
 from src.engine import analyze_e1 as A
-from src.engine.data_loader import load_windows, eval_on
+from src.engine.data_loader import load_windows, eval_on, eval_expr
 from src.engine.gp_engine import build_pset, setup_deap
 
 INPUT_NAMES = ["open_adj", "high_adj", "low_adj", "close_adj",
@@ -138,11 +138,12 @@ def run_pair_r(r):
             continue
         new = []
         for e in exprs:
-            fn = deap_gp.compile(deap_gp.PrimitiveTree.from_string(e, pset), pset)
-            fv_val = eval_on(fn, va); fv_test = eval_on(fn, te)
+            fv_val = eval_expr(e, va, pset); fv_test = eval_expr(e, te, pset)
             if fv_val is None or fv_test is None:
                 continue
-            new.append(A.rank_std(np.concatenate([fv_val, fv_test]), univ) * adm[e])
+            x = A.rank_std(np.concatenate([fv_val, fv_test]), univ) * adm[e]
+            if np.isfinite(x[mask]).mean() >= A.MIN_FEAT_COVERAGE:   # 与 downstream 同一规则
+                new.append(x)
         if not new:
             out["cells"][cell] = None
             continue

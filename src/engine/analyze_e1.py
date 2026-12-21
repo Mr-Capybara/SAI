@@ -24,7 +24,7 @@ import pandas as pd
 from deap import gp as deap_gp
 from scipy.stats import rankdata
 
-from src.engine.data_loader import load_windows, eval_on
+from src.engine.data_loader import load_windows, eval_on, eval_expr
 from src.engine.gp_engine import build_pset, setup_deap
 from src.engine.run_e1_full import WINDOWS, SEEDS
 from src.evaluation import newey_west_t
@@ -58,6 +58,7 @@ def top_k(cands, key, k=TOP_K):
 
 
 DISTINCT_CORR = 0.9   # 信号相关超过此值视为同一信号
+MIN_FEAT_COVERAGE = 0.5   # 下游模型特征的最低有效覆盖率（评估掩码内）
 
 
 def _signal_rs(expr, period, pset, cache):
@@ -65,8 +66,7 @@ def _signal_rs(expr, period, pset, cache):
     if expr in cache:
         return cache[expr]
     try:
-        func = deap_gp.compile(deap_gp.PrimitiveTree.from_string(expr, pset), pset)
-        fv = eval_on(func, period)
+        fv = eval_expr(expr, period, pset)
         if fv is None:
             rs = None
         else:
@@ -197,9 +197,8 @@ def admit(cands, data, pset, key):
     dir_key = "raw_mean" if key == "fit_raw" else "inc_mean"
     admitted = []
     for c in cands:
-        func = deap_gp.compile(deap_gp.PrimitiveTree.from_string(c["expr"], pset), pset)
-        fv_val = eval_on(func, va)
-        fv_test = eval_on(func, data["test"])
+        fv_val = eval_expr(c["expr"], va, pset)
+        fv_test = eval_expr(c["expr"], data["test"], pset)
         if fv_val is None or fv_test is None or c.get(dir_key) is None:
             continue
         sign = 1.0 if c[dir_key] > 0 else -1.0
@@ -246,11 +245,14 @@ def downstream(data, selected):
     univ = np.concatenate([va["tradable"].numpy(), te["tradable"].numpy()])
     base_rs = rank_std(base, univ)
     n_hist = len(va["dates"])
-    if not selected:
+    # 截面上几乎处处无差异的信号（如数值精度导致的常数）无法进入模型，按覆盖率剔除；
+    # 否则它会把统一评估集清空。所有组同一规则。
+    new = [rank_std(np.concatenate([s["_val"], s["_test"]]), univ) for s in selected]
+    new = [x for x in new if np.isfinite(x[mask]).mean() >= MIN_FEAT_COVERAGE]
+    if not new:
         ic_b = ridge_rankic(base_rs, fwd, mask, n_hist)
         return ic_b, ic_b.copy()
-    new = np.stack([rank_std(np.concatenate([s["_val"], s["_test"]]), univ)
-                    for s in selected], axis=2)
+    new = np.stack(new, axis=2)
     feats_all = np.concatenate([base_rs, new], axis=2)
     # 统一评估集：B 与 B+S 必须在完全相同的日期和股票上比较
     common = mask & np.isfinite(fwd) & np.all(np.isfinite(feats_all), axis=2)

@@ -22,7 +22,7 @@ import numpy as np
 
 from deap import gp as deap_gp
 from src.engine import analyze_e1 as A
-from src.engine.data_loader import load_windows, eval_on
+from src.engine.data_loader import load_windows, eval_on, eval_expr
 from src.engine.gp_engine import build_pset, setup_deap
 from src.evaluation.fast_eval import fast_incremental_ic_series
 
@@ -56,9 +56,8 @@ def run_pair(r, pset):
     for cell, cellv in r["cells"].items():
         cands = []
         for g in cellv["gate"]:
-            fn = deap_gp.compile(deap_gp.PrimitiveTree.from_string(g["expr"], pset), pset)
-            fv_val = eval_on(fn, data["val"])
-            fv_test = eval_on(fn, te)
+            fv_val = eval_expr(g["expr"], data["val"], pset)
+            fv_test = eval_expr(g["expr"], te, pset)
             if fv_val is None or fv_test is None:
                 continue
             sgn = float(g["sign"])

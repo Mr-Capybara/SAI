@@ -19,7 +19,7 @@ import pandas as pd
 from deap import gp as deap_gp
 
 from src.engine import analyze_e1 as A
-from src.engine.data_loader import load_windows, eval_on
+from src.engine.data_loader import load_windows, eval_on, eval_expr
 from src.engine.gp_engine import build_pset, setup_deap
 from src.evaluation import newey_west_t
 from src.evaluation.fast_eval import fast_rank_ic_series
@@ -49,8 +49,7 @@ def eval_sent(sent, data, pset, key):
     out = []
     for c in sent:
         try:
-            func = deap_gp.compile(deap_gp.PrimitiveTree.from_string(c["expr"], pset), pset)
-            fv_val = eval_on(func, va); fv_test = eval_on(func, te)
+            fv_val = eval_expr(c["expr"], va, pset); fv_test = eval_expr(c["expr"], te, pset)
         except Exception:
             continue
         if fv_val is None or fv_test is None:
